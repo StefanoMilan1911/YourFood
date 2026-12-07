@@ -40,8 +40,8 @@ const DEFAULT_PROFILE={sex:'M',age:18,height:175,weight:70,neat:1.3,surplus:10,p
 /* ---------- state ---------- */
 const TODAY=iso(new Date());
 function defaultMeal(){const h=new Date().getHours();return h<10?'colazione':h<15?'pranzo':h<18?'spuntino':'cena';}
-const S={profile:clone(DEFAULT_PROFILE),days:{},weights:[],foods:[],dishes:[],listFilter:'',editId:null,date:TODAY,meal:defaultMeal(),wUnit:'glass',weekOff:0,
-  sub:{oggi:'riepilogo',obiettivi:'dati',peso:'registra'},planNote:null,dishFor:null,dishSel:null,dishConfirm:false,cat:''};
+const S={profile:clone(DEFAULT_PROFILE),days:{},weights:[],foods:[],dishes:[],listFilter:'',editId:null,date:TODAY,meal:defaultMeal(),wUnit:'glass',
+  sub:{oggi:'riepilogo',obiettivi:'dati',peso:'registra'},dishFor:null,dishSel:null,dishConfirm:false,cat:''};
 const pl=(n,a,b)=>n+' '+(n===1?a:b);
 const wd=date=>(parse(date).getDay()+6)%7;
 
@@ -68,23 +68,11 @@ function normDishes(list){
 function normProfile(p){
   const q=Object.assign(clone(DEFAULT_PROFILE),p||{});
   if(!Array.isArray(q.plan)||q.plan.length!==7) q.plan=DEFAULT_PROFILE.plan.slice();
-  q.planHist=(Array.isArray(q.planHist)?q.planHist:[]).filter(h=>h&&typeof h.from==='string'&&Array.isArray(h.plan)&&h.plan.length===7).sort((x,y)=>x.from<y.from?-1:1);
   return q;
 }
-/* Il piano settimanale e' un modello. Ogni modifica vale da oggi in poi: lo storico dei piani
-   (planHist) fa si' che i giorni passati non cambino mai, anche se non hai registrato nulla. */
-function planFor(date){
-  const h=S.profile.planHist;
-  if(Array.isArray(h)&&h.length){
-    let pl=null;
-    for(let i=0;i<h.length;i++){if(h[i].from<=date) pl=h[i].plan;}
-    if(pl) return pl;
-  }
-  return S.profile.plan;
-}
 function newDay(date){
-  const p=S.profile, idx=(parse(date).getDay()+6)%7;
-  return {date,act:planFor(date)[idx]||'R',swimMin:p.swimMin,swimInt:p.swimInt,gymMin:p.gymMin,gymInt:p.gymInt,entries:[]};
+  const p=S.profile;
+  return {date,act:'R',swimMin:p.swimMin,swimInt:p.swimInt,gymMin:p.gymMin,gymInt:p.gymInt,entries:[]};
 }
 function getDay(date){return S.days[date]||newDay(date);}
 function editDay(date){if(!S.days[date]) S.days[date]=newDay(date);return S.days[date];}
@@ -291,12 +279,13 @@ function renderDayCard(){
   const d=getDay(S.date);
   const chips=ACTS.map(a=>'<button type="button" class="chip" data-act="'+a[0]+'" aria-pressed="'+(d.act===a[0])+'">'+a[1]+'</button>').join('');
   const hasP=d.act==='P'||d.act==='PA', hasA=d.act==='A'||d.act==='PA';
-  const opts=cur=>INT.map(i=>'<option value="'+i[0]+'"'+(cur===i[0]?' selected':'')+'>'+i[1]+'</option>').join('');
+  const mins=(mk)=>[30,45,60,90,120].map(m=>'<button type="button" class="chip" data-fset="'+mk+'" data-fv="'+m+'" aria-pressed="'+(+d[mk]===m)+'">'+m+'</button>').join('');
+  const ints=(ik)=>INT.map(i=>'<button type="button" class="chip" data-fset="'+ik+'" data-fv="'+i[0]+'" aria-pressed="'+(d[ik]===i[0])+'">'+i[1]+'</button>').join('');
   const row=(label,mk,ik)=>'<div class="train"><div class="train-name">'+label+'</div>'+
-    '<label class="field"><span>Minuti</span><input type="number" inputmode="numeric" min="5" max="300" step="5" value="'+d[mk]+'" data-f="'+mk+'"></label>'+
-    '<label class="field"><span>Intensità</span><select data-f="'+ik+'">'+opts(d[ik])+'</select></label></div>';
-  const pn=S.planNote&&S.planNote.date===S.date?'<div class="note" style="margin-top:14px"><span>Ho aggiornato anche il piano di ogni '+WEEK[S.planNote.idx].toLowerCase()+'.</span><button class="link" type="button" data-plan-undo>Solo per oggi</button></div>':'';
-  $('#dayCard').innerHTML='<h2 class="h">Attività del giorno</h2><div class="chips" role="group" aria-label="Tipo di giornata">'+chips+'</div>'+pn+
+    '<div class="field"><span>Quanti minuti</span><div class="chips mins">'+mins(mk)+'</div>'+
+    '<input type="number" inputmode="numeric" min="5" max="300" step="5" value="'+d[mk]+'" data-f="'+mk+'" aria-label="Minuti, altro valore"></div>'+
+    '<div class="field"><span>Quanto è intenso</span><div class="chips eq">'+ints(ik)+'</div></div></div>';
+  $('#dayCard').innerHTML='<h2 class="h">Attività del giorno</h2><p class="hint" style="margin-top:-4px;margin-bottom:12px">Cosa fai in questo giorno? La scelta vale solo per questo giorno.</p><div class="chips acts" role="group" aria-label="Tipo di giornata">'+chips+'</div>'+
     (hasP?row('Piscina','swimMin','swimInt'):'')+(hasA?row('Allenamento con pesi','gymMin','gymInt'):'');
 }
 function renderNumbers(){
@@ -327,11 +316,12 @@ function renderNumbers(){
     '<div class="bar" style="--bar:var(--accent)"><i style="width:'+Math.min(100,wGoal?wTot/wGoal*100:0)+'%"></i></div>'+
     '<span class="m-val"><b>'+nfL.format(wTot/1000)+'</b> / '+nfL.format(wGoal/1000)+' L</span></div>';
   $('#numbers').innerHTML=
-    '<div class="hero-label">Obiettivo del giorno <span class="pill">'+actLabel+'</span><button class="link" type="button" data-sub-go="attivita">Cambia</button></div>'+
+    '<div class="hero-label">Obiettivo del giorno <span class="pill">'+actLabel+'</span><button class="chip sm" type="button" data-sub-go="attivita">Cambia attività</button></div>'+
     '<div class="hero-num">'+fmt(c.target)+'<small>kcal</small></div>'+
     '<div class="kcalrow"><span><b>'+fmt(t.kcal)+'</b> kcal mangiate</span><span>'+(left>=0?'ne restano <b>'+fmt(left)+'</b>':'<b>'+fmt(-left)+'</b> oltre')+'</span></div>'+
     '<div class="bar lane" style="--bar:var('+(over?'--warn':'--accent')+')"><i style="width:'+pct+'%"></i></div>'+
-    '<div class="macros">'+mrow('Proteine',t.p,c.prot,'p')+mrow('Carboidrati',t.c,c.carb,'c')+mrow('Grassi',t.f,c.fat,'f')+wrow+'</div>'+xhtml;
+    '<div class="macros">'+mrow('Proteine',t.p,c.prot,'p')+mrow('Carboidrati',t.c,c.carb,'c')+mrow('Grassi',t.f,c.fat,'f')+wrow+'</div>'+
+    '<div class="form-actions quick"><button class="btn" type="button" data-sub-go="aggiungi">Aggiungi cibo</button><button class="btn alt" type="button" data-sub-go="acqua">Segna acqua</button></div>'+xhtml;
   renderMini();
   renderWater();
 }
@@ -355,7 +345,7 @@ function renderMeals(){
     if(es.length){
       foot=S.dishFor===m[0]?
         '<div class="dishsave"><input type="text" maxlength="60" placeholder="Nome del piatto" data-dname aria-label="Nome del piatto"><div class="form-actions"><button class="btn" type="button" data-dsave-ok="'+m[0]+'">Salva piatto</button><button class="link" type="button" data-dsave-cancel>Annulla</button></div></div>'
-        :'<button class="link" type="button" data-dsave="'+m[0]+'">Salva come piatto</button>';
+        :'<button class="btn alt" type="button" data-dsave="'+m[0]+'" style="margin-top:10px">Salva come piatto</button>';
     }
     return '<section class="card"><div class="meal-head"><h3 class="h3">'+m[1]+'</h3><span class="meal-kcal">'+fmt(sum)+' kcal</span></div><ul class="list">'+rows+'</ul>'+foot+'</section>';
   }).join('');
@@ -438,9 +428,9 @@ function renderVariants(){
   if(cuts.indexOf(cmn.cut)<0) cmn.cut=cuts[0];
   const hows=Array.from(new Set(f.v.filter(v=>v.cut===cmn.cut).map(v=>v.how)));
   if(hows.indexOf(cmn.how)<0) cmn.how=hows[0];
-  const opt=(arr,sel,empty)=>arr.map(x=>'<option value="'+esc(x)+'"'+(x===sel?' selected':'')+'>'+esc(x||empty)+'</option>').join('');
-  $('#varCut').innerHTML=opt(cuts,cmn.cut,'Intero'); $('#varCut').parentElement.hidden=cuts.length<2;
-  $('#varHow').innerHTML=opt(hows,cmn.how,'Come è'); $('#varHow').parentElement.hidden=hows.length<2;
+  const chips=(arr,sel,attr,empty)=>arr.map(x=>'<button type="button" class="chip" data-'+attr+'="'+esc(x)+'" aria-pressed="'+(x===sel)+'">'+esc(x||empty)+'</button>').join('');
+  $('#varCut').innerHTML=chips(cuts,cmn.cut,'vcut','Intero'); $('#varCutField').hidden=cuts.length<2;
+  $('#varHow').innerHTML=chips(hows,cmn.how,'vhow','Così com\'è'); $('#varHowField').hidden=hows.length<2;
   $('#varBox').hidden=false;
 }
 function pickCommon(keep){
@@ -448,10 +438,7 @@ function pickCommon(keep){
   const name=[f.n,v.cut,v.how].filter(Boolean).join(', ');
   const note=(v.est?'Valore stimato: controllalo su una tabella o sull\'etichetta. ':'')+f.tip;
   openPick({id:'cmn:'+f.id+':'+v.cut+':'+v.how,n:name,k:v.k,p:v.p,c:v.c,f:v.f,g:v.g||100,u:0,un:f.un,list:'',x:v.fib?[{n:'Fibre',v:v.fib,u:'g'}]:[],note:note.trim(),common:true},!!keep&&!v.g);
-  $('#varFlag').textContent='';
 }
-$('#varCut').addEventListener('change',()=>{if(!cmn)return;cmn.cut=$('#varCut').value;renderVariants();pickCommon(true);});
-$('#varHow').addEventListener('change',()=>{if(!cmn)return;cmn.how=$('#varHow').value;pickCommon(true);});
 function updatePreview(){
   const g=parseFloat($('#pickG').value), el=$('#pickPreview'), dt=$('#pickDetail');
   if(!pick||!(g>0)){el.textContent='';dt.textContent='';return;}
@@ -490,13 +477,7 @@ function syncProfileForm(){
   const p=S.profile;
   $$('[data-p]').forEach(el=>{el.value=p[el.dataset.p];});
   $$('[data-sex]').forEach(b=>b.setAttribute('aria-pressed',String(p.sex===b.dataset.sex)));
-  $$('#planForm select').forEach(s=>{s.value=p.plan[+s.dataset.plan];});
-}
-function buildStaticForms(){
-  const actOpts=ACTS.map(a=>'<option value="'+a[0]+'">'+a[1]+'</option>').join('');
-  $('#planForm').innerHTML=WEEK.map((w,i)=>'<label class="planrow"><span>'+w+'</span><select data-plan="'+i+'">'+actOpts+'</select></label>').join('');
-  const io=INT.map(i=>'<option value="'+i[0]+'">'+i[1]+'</option>').join('');
-  $('#dSwimInt').innerHTML=io; $('#dGymInt').innerHTML=io;
+  $$('[data-pk]').forEach(b=>b.setAttribute('aria-pressed',String(String(p[b.dataset.pk])===b.dataset.pv)));
 }
 function renderWaterTable(){
   const p=S.profile;
@@ -573,109 +554,26 @@ function renderWeight(){
   wl.innerHTML='<h2 class="h">Ultime pesate</h2><ul class="list">'+rows+'</ul>';
 }
 
-/* ---------- rendering: Peso, resoconto della settimana ---------- */
-const cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
-function weekData(off){
-  const end=addDays(TODAY,off*7), out=[];
-  for(let i=6;i>=0;i--){
-    const date=addDays(end,-i), d=getDay(date);
-    out.push({date,logged:d.entries.length>0,t:totals(d),c:calc(S.profile,d),wGoal:waterGoal(S.profile,d),wTot:waterTotal(d),wLogged:(d.water||[]).length>0});
-  }
-  return out;
-}
-function weekAdvice(n,a,wd){
-  if(n<3) return {tone:'info',text:'Servono almeno 3 giorni con i pasti registrati per un quadro attendibile.'};
-  const parts=[]; let tone='ok';
-  const dk=a.k-a.kt, pk=a.kt?dk/a.kt*100:0;
-  if(pk<-10){tone='warn';parts.push('In media sei stato circa '+fmt(-dk)+' kcal sotto l\'obiettivo. Per crescere servono più calorie, soprattutto nei giorni di sport.');}
-  else if(pk>10){tone='warn';parts.push('In media sei stato circa '+fmt(dk)+' kcal sopra l\'obiettivo. Controlla che il peso non salga troppo in fretta.');}
-  else parts.push('Le calorie sono in linea con l\'obiettivo.');
-  if(a.p<0.9*a.pt){tone='warn';parts.push('Le proteine sono sotto: aggiungi una fonte proteica a ogni pasto.');}
-  else parts.push('Le proteine sono a posto.');
-  if(wd&&wd.span>=4){
-    const pw=wd.delta/wd.first*100*7/wd.span;
-    if(pw<0){tone='warn';parts.push('Il peso è sceso: se vuoi crescere serve più cibo.');}
-    else if(pw>0.5){tone='warn';parts.push('Il peso sale in fretta: una parte potrebbe essere grasso.');}
-    else if(pw>=0.1) parts.push('Il peso cresce con un buon ritmo.');
-    else parts.push('Il peso è quasi fermo.');
-  }
-  return {tone,text:parts.join(' ')};
-}
-function renderWeek(){
-  const days=weekData(S.weekOff), logged=days.filter(x=>x.logged), n=logged.length;
-  const avg=(arr,f)=>arr.length?arr.reduce((s,x)=>s+f(x),0)/arr.length:0;
-  const sd=(d,o)=>parse(d).toLocaleDateString('it-IT',o);
-  const rng=sd(days[0].date,{day:'numeric'})+' – '+sd(days[6].date,{day:'numeric',month:'short'});
-  const a={k:avg(logged,x=>x.t.kcal),kt:avg(logged,x=>x.c.target),p:avg(logged,x=>x.t.p),pt:avg(logged,x=>x.c.prot)};
-  const wl=days.filter(x=>x.wLogged), aw=avg(wl,x=>x.wTot), awg=avg(wl,x=>x.wGoal);
-  const tn=(cond)=>cond?'warn':'ok';
-  const stat=(label,val,unit,sub)=>'<div class="stat"><div class="eyebrow">'+label+'</div><div class="big">'+val+'<small>'+unit+'</small></div><div class="sub2">'+sub+'</div></div>';
-  const diffTxt=(d,u,tol,tgt)=>{
-    if(!n&&!u) return '';
-    const warn=Math.abs(d)>tol*tgt;
-    return '<b data-t="'+tn(warn)+'">'+(Math.abs(d)<tol*tgt/2?'in linea':fmtDiff(d))+'</b>';
-  };
-  const fmtDiff=d=>(d<0?'−':'+')+fmt(Math.abs(d));
-  const kSub=n?diffTxt(a.k-a.kt,true,0.1,a.kt)+' · obiettivo '+fmt(a.kt):'—';
-  const pSub=n?(a.p<0.9*a.pt?'<b data-t="warn">sotto</b>':'<b data-t="ok">a posto</b>')+' · obiettivo '+fmt(a.pt)+' g':'—';
-  const wSub=wl.length?(aw<0.9*awg?'<b data-t="warn">sotto</b>':'<b data-t="ok">a posto</b>')+' · consigliata '+nfL.format(awg/1000)+' L':'—';
-  const tiles='<div class="grid2">'+
-    stat('Calorie al giorno',n?fmt(a.k):'—','kcal',kSub)+
-    stat('Proteine al giorno',n?fmt(a.p):'—','g',pSub)+
-    stat('Acqua al giorno',wl.length?nfL.format(aw/1000):'—','L',wSub)+
-    stat('Giorni registrati',n,'su 7','con almeno un pasto')+'</div>';
-  const wts=S.weights.filter(w=>w.d>=days[0].date&&w.d<=days[6].date);
-  let wd=null, wtxt;
-  if(wts.length>=2){
-    const f=wts[0], l=wts[wts.length-1], delta=r1(l.kg-f.kg);
-    wd={delta:l.kg-f.kg,first:f.kg,span:daysBetween(f.d,l.d)};
-    const w1=v=>v.toFixed(1).replace('.',',');
-    wtxt='Peso nella settimana: <b>'+w1(f.kg)+' → '+w1(l.kg)+' kg</b> ('+(delta>=0?'+':'−')+w1(Math.abs(delta))+' kg)';
-  }else if(wts.length===1) wtxt='Una sola pesata questa settimana: <b>'+f1(wts[0].kg)+' kg</b>. Ne servono due per vedere come cambia.';
-  else wtxt='Nessuna pesata in questa settimana.';
-  const ad=weekAdvice(n,a,wd);
-  const rows=days.map(x=>{
-    const dt=parse(x.date), lab=x.date===TODAY?'Oggi':cap(dt.toLocaleDateString('it-IT',{weekday:'short'}))+' '+dt.getDate();
-    const wtxt2=x.wLogged?' · Acqua '+nfL.format(x.wTot/1000)+' L':'';
-    if(!x.logged) return '<li class="wkrow off"><span class="wkd">'+lab+'</span><span>Niente registrato</span>'+(wtxt2?'<span class="sub2">'+wtxt2.slice(3)+'</span>':'')+'</li>';
-    const pct=x.c.target?x.t.kcal/x.c.target*100:0;
-    const col=pct>=90&&pct<=110?'--ok':'--warn';
-    return '<li class="wkrow"><span class="wkd">'+lab+'</span><div class="bar" style="--bar:var('+col+')"><i style="width:'+Math.min(100,pct)+'%"></i></div><b>'+fmt(x.t.kcal)+'</b>'+
-      '<span class="sub2">Obiettivo '+fmt(x.c.target)+' kcal · Proteine '+fmt(x.t.p)+' / '+fmt(x.c.prot)+' g'+wtxt2+'</span></li>';
-  }).join('');
-  $('#weekCard').innerHTML=
-    '<div class="wkhead"><button class="icon-btn" type="button" data-wk="-1" aria-label="Settimana precedente">&#8249;</button>'+
-    '<div class="rng"><div class="eyebrow" style="margin:0">'+(S.weekOff===0?'Ultimi 7 giorni':S.weekOff===-1?'Settimana scorsa':pl(-S.weekOff,'settimana fa','settimane fa'))+'</div>'+rng+'</div>'+
-    '<button class="icon-btn" type="button" data-wk="1" aria-label="Settimana successiva"'+(S.weekOff>=0?' disabled':'')+'>&#8250;</button></div>'+
-    tiles+'<div class="tone" data-tone="'+(ad.tone==='warn'?'warn':ad.tone==='ok'?'ok':'info')+'">'+esc(ad.text)+'</div>'+
-    '<p class="hint" style="margin-top:12px">'+wtxt+'</p>'+
-    '<div class="eyebrow sec">Giorno per giorno</div><ul class="wk">'+rows+'</ul>'+
-    '<p class="hint">Le medie contano solo i giorni con almeno un pasto registrato. Barra verde: calorie vicine all\'obiettivo del giorno.</p>';
-}
-
 /* ---------- navigation ---------- */
 function showSub(tab,name){
   S.sub[tab]=name;
   $$('#tab-'+tab+' [data-sec]').forEach(el=>{el.hidden=el.dataset.sec!==name;});
   $$('#tab-'+tab+' .subnav [data-sub]').forEach(b=>{
-    const on=b.dataset.sub===name;
-    b.setAttribute('aria-pressed',String(on));
-    if(on&&b.scrollIntoView){try{b.scrollIntoView({inline:'center',block:'nearest'});}catch(e){}}
+    b.setAttribute('aria-pressed',String(b.dataset.sub===name));
   });
   if(tab==='oggi') $('#miniNumbers').hidden=(name==='riepilogo');
-  if(tab==='peso'&&name==='settimana') renderWeek();
   window.scrollTo(0,0);
 }
 function showTab(name){
   ['oggi','obiettivi','peso'].forEach(t=>{$('#tab-'+t).hidden=(t!==name);});
   $$('nav.tabs [data-tab]').forEach(b=>{if(b.dataset.tab===name) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current');});
   if(name==='obiettivi'){syncProfileForm();renderWaterTable();}
-  if(name==='peso'){renderWeight();renderWeek();}
+  if(name==='peso'){renderWeight();}
   showSub(name,S.sub[name]);
 }
 function renderAll(){
   renderHeader(); renderDayCard(); renderNumbers(); renderMeals(); renderMealChips();
-  renderResults(); renderCommon(); renderDishes(); renderWaterForm(); syncProfileForm(); renderWaterTable(); renderWeight(); renderWeek();
+  renderResults(); renderCommon(); renderDishes(); renderWaterForm(); syncProfileForm(); renderWaterTable(); renderWeight();
 }
 function onProfileChanged(){
   S.profile.touched=true;
@@ -691,10 +589,20 @@ document.addEventListener('click',e=>{
   if(t.dataset.goto){showTab(t.dataset.goto);showSub(t.dataset.goto,'dati');return;}
   if(t.dataset.sub){const sec=t.closest('section');if(sec) showSub(sec.id.replace('tab-',''),t.dataset.sub);return;}
   if(t.dataset.subGo){showSub('oggi',t.dataset.subGo);return;}
-  if(t.dataset.nav){S.date=addDays(S.date,+t.dataset.nav);S.planNote=null;S.dishFor=null;renderHeader();renderDayCard();renderNumbers();renderMeals();return;}
-  if(t.dataset.act){setDayAct(S.date,t.dataset.act);renderDayCard();renderNumbers();renderWaterTable();syncProfileForm();return;}
-  if(t.dataset.wk){S.weekOff=Math.min(0,S.weekOff+(+t.dataset.wk));renderWeek();return;}
-  if(t.dataset.planUndo!==undefined){planOnlyToday();return;}
+  if(t.dataset.nav){S.date=addDays(S.date,+t.dataset.nav);S.dishFor=null;renderHeader();renderDayCard();renderNumbers();renderMeals();return;}
+  if(t.dataset.act){setDayAct(S.date,t.dataset.act);renderDayCard();renderNumbers();renderWaterTable();return;}
+  if(t.dataset.fset){const d=editDay(S.date),v=t.dataset.fv;d[t.dataset.fset]=/^\d+$/.test(v)?+v:v;queueSave('d-'+S.date);renderDayCard();renderNumbers();return;}
+  if(t.dataset.pk){const v=t.dataset.pv;S.profile[t.dataset.pk]=/^[\d.]+$/.test(v)?parseFloat(v):v;syncProfileForm();onProfileChanged();return;}
+  if(t.dataset.vcut!==undefined){if(cmn){cmn.cut=t.dataset.vcut;renderVariants();pickCommon(true);}return;}
+  if(t.dataset.vhow!==undefined){if(cmn){cmn.how=t.dataset.vhow;renderVariants();pickCommon(true);}return;}
+  if(t.dataset.adj){
+    const inp=$('#'+t.dataset.adj); if(!inp) return;
+    const stp=parseFloat(inp.step)||1, d=t.dataset.d==='s'?stp:t.dataset.d==='-s'?-stp:parseFloat(t.dataset.d);
+    const cur=parseNum(inp.value)||0, min=parseFloat(inp.min)||0;
+    inp.value=String(Math.max(min||0.25,Math.round((cur+d)*100)/100));
+    inp.dispatchEvent(new Event('input',{bubbles:true}));
+    return;
+  }
   if(t.dataset.wunit){S.wUnit=t.dataset.wunit;$('#wq').value=WUNITS[S.wUnit].def;renderWaterForm();return;}
   if(t.dataset.wquick){$('#wq').value=t.dataset.wquick;updateWaterPreview();return;}
   if(t.dataset.wtdel){const d=editDay(S.date);d.water=(d.water||[]).filter(x=>x.id!==t.dataset.wtdel);queueSave('d-'+S.date);renderNumbers();return;}
@@ -750,12 +658,6 @@ function handleProfileInput(e){
   if(k==='glassMl'||k==='bottleMl'){queueSave('profile');renderWaterTable();renderWaterForm();return;}
   onProfileChanged();
 }
-$('#planForm').addEventListener('change',e=>{
-  const el=e.target;
-  if(el.dataset.plan===undefined) return;
-  setPlanAct(+el.dataset.plan,el.value);
-  renderHeader();renderDayCard();renderNumbers();renderWaterTable();
-});
 $('#foodSearch').addEventListener('input',()=>{renderResults();renderCommon();});
 $('#pickG').addEventListener('input',updatePreview);
 $('#pickCancel').addEventListener('click',closePick);
@@ -925,34 +827,13 @@ $('#wAdd').addEventListener('click',addWater);
 $('#wq').addEventListener('input',updateWaterPreview);
 $('#wq').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addWater();}});
 
-/* ---------- piano settimanale collegato ai giorni ---------- */
-/* Cambiare la giornata di oggi (o di un giorno futuro) aggiorna il piano di quel giorno della settimana
-   e i giorni futuri gia' salvati con lo stesso giorno. I giorni passati non si toccano. */
-/* Cambiare l'attivita' di un giorno vale solo per quel giorno (ogni settimana ha i suoi dati). */
+/* ---------- attivita' del giorno ---------- */
+/* Cambiare l'attivita' di un giorno vale solo per quel giorno. Ogni giorno nuovo parte da "Riposo". */
 function setDayAct(date,act){
   const d=editDay(date);
-  d.act=act; d.man=true;
+  d.act=act;
   queueSave('d-'+date);
-  S.planNote=null;
 }
-/* Cambiare il piano vale da oggi in poi: i giorni passati restano come erano. */
-function setPlanAct(idx,act){
-  const p=S.profile;
-  if(!Array.isArray(p.planHist)) p.planHist=[];
-  if(!p.planHist.length) p.planHist.push({from:'0000-00-00',plan:p.plan.slice()});
-  p.plan[idx]=act;
-  const cur=p.planHist.find(h=>h.from===TODAY);
-  if(cur) cur.plan=p.plan.slice(); else p.planHist.push({from:TODAY,plan:p.plan.slice()});
-  p.planHist.sort((x,y)=>x.from<y.from?-1:1);
-  p.touched=true;
-  queueSave('profile');
-  Object.keys(S.days).forEach(k=>{
-    const d=S.days[k];
-    if(k>=TODAY&&wd(k)===idx&&!d.man&&d.act!==act){d.act=act;queueSave('d-'+k);}
-  });
-  S.planNote=null;
-}
-function planOnlyToday(){S.planNote=null;}
 
 /* ---------- piatti salvati ---------- */
 function dishById(id){return S.dishes.find(d=>d.id===id)||null;}
@@ -1163,7 +1044,6 @@ document.addEventListener('change',e=>{
 async function boot(){
   const main=$('main');
   main.inert=true;
-  buildStaticForms();
   $('#wDate').value=TODAY;
   let local=lsRead();
   try{
