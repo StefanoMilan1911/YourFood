@@ -41,7 +41,7 @@ F('Merluzzo',P,'g',[['',cr,82,18,0,0.7],['',fo,105,23,0,0.9],['',bo,90,20,0,0.8]
 F('Orata',P,'g',[['',cr,100,19,0,2.5],['',fo,125,23,0,3.5],['',pia,125,23,0,3.5]]);
 F('Gamberi',P,'g',[['',cr,85,18,0.5,1],['',ct,99,24,0.2,0.3]]);
 /* Uova e latticini */
-F('Uovo',U,'g',[['intero',cr,143,12.6,0.7,9.5],['intero',bo,155,13,1.1,10.6],['intero',pa,196,13.6,0.8,14.8,0,'s'],['albume',cr,52,11,0.7,0.2],['tuorlo',cr,322,16,3.6,27]],'Un uovo medio senza guscio pesa circa 50 g.');
+F('Uovo',U,'g',[['intero',cr,143,12.6,0.7,9.5],['intero',bo,155,13,1.1,10.6],['intero',pa,196,13.6,0.8,14.8,0,'s'],['albume',cr,52,11,0.7,0.2],['tuorlo',cr,322,16,3.6,27]],'Un uovo medio senza guscio pesa circa 50 g: l\'app parte da 1 uovo.');
 F('Yogurt greco',U,'g',[['0% grassi','',59,10,3.6,0.4],['intero','',97,9,4,5]]);
 F('Yogurt bianco',U,'g',[['magro','',40,4,5.5,0.2],['intero','',61,3.8,4.7,3.2]]);
 F('Skyr',U,'g',[['','',63,11,4,0.2]]);
@@ -131,5 +131,36 @@ F('Olio extravergine d\'oliva',A,'g',[['','',900,0,0,100,0]],'Un cucchiaio sono 
 F('Cioccolato fondente 70%',A,'g',[['','',598,7.8,46,43,11]]);
 F('Miele',A,'g',[['','',304,0.3,82,0,0]]);
 F('Proteine in polvere (whey)',A,'g',[['valori tipici','',380,80,6,5,0,'s']],'Cambia molto da marca a marca: meglio usare l\'etichetta del tuo barattolo.');
+
+/* Quantita' di partenza tipiche (g o ml, come lo mangi): sono MIE stime, l'app lo avvisa. Test = testo cercato dentro "parte cottura". */
+function PT(n,def,over){
+  const f=COMMON.find(x=>x.n===n); if(!f) return;
+  f.v.forEach(v=>{
+    if(v.g) return;
+    const key=(v.cut+' '+v.how).toLowerCase();
+    let g=def;
+    (over||[]).forEach(o=>{if(key.indexOf(o[0])>=0) g=o[1];});
+    v.g=g; v.pt=true;
+  });
+}
+PT('Pollo',150,[['coscia',110],['fuso',80],['ali',80]]);
+PT('Tacchino, petto',150); PT('Manzo',150,[['macinato',120]]); PT('Maiale, lonza',150);
+PT('Salumi',40,[['bresaola',50]]);
+PT('Salmone',150); PT('Tonno',100,[['scatola',80],['sott',80]]); PT('Merluzzo',150); PT('Orata',150); PT('Gamberi',100);
+PT('Uovo',50,[['albume',33],['tuorlo',18]]);
+PT('Yogurt greco',150); PT('Yogurt bianco',125); PT('Skyr',150); PT('Latte',200); PT('Ricotta vaccina',100);
+PT('Fiocchi di latte',100); PT('Mozzarella',125); PT('Parmigiano',20);
+PT('Riso bianco',80,[['bollito',200]]); PT('Riso integrale',80,[['bollito',200]]);
+PT('Pasta di semola',80,[['bollito',180]]); PT('Pasta integrale',80,[['bollito',180]]);
+PT('Patata',200); PT('Patata dolce',200); PT('Pane',50); PT('Fiocchi d\'avena',40,[['cotto',250]]);
+PT('Ceci',50,[['cotti',150],['scatola',120]]); PT('Lenticchie',50,[['cotte',150]]); PT('Fagioli',150,[['scatola',120]]);
+PT('Tofu',100); PT('Tempeh',100);
+PT('Broccoli',150); PT('Zucchine',200); PT('Spinaci',150); PT('Carote',100); PT('Pomodori',150);
+PT('Insalata',80); PT('Funghi champignon',100); PT('Peperoni',150);
+PT('Banana',120); PT('Mela',180); PT('Pera',170); PT('Arancia',150); PT('Uva',100); PT('Fragole',150);
+PT('Mirtilli',100); PT('Avocado',100); PT('Ananas',150); PT('Anguria',300); PT('Melone',200); PT('Pesca',150);
+PT('Albicocche',100); PT('Ciliegie',100); PT('Clementine',75); PT('Fichi',100);
+PT('Mandorle',30); PT('Noci',30); PT('Arachidi',30); PT('Burro di arachidi',15);
+PT('Olio extravergine d\'oliva',10); PT('Cioccolato fondente 70%',20); PT('Miele',20); PT('Proteine in polvere (whey)',30);
 })();
 const COMMON_CATS=['Prodotti con etichetta','Carne','Pesce','Uova e latticini','Cereali e patate','Legumi','Verdure','Frutta','Fast food','Salse e condimenti','Altro'];

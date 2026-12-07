@@ -194,3 +194,29 @@ b[data-t="ok"]{color:var(--ok)}
 .res-go{grid-column:2;grid-row:1/3;align-self:center;color:var(--ink-2);font-size:20px}
 .varbox{margin-top:14px;display:flex;flex-direction:column;gap:16px}
 .varbox[hidden]{display:none}
+
+/* sezioni comprimibili */
+.sec-toggle{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:52px;padding:10px 16px;margin-top:18px;border-radius:14px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);font-size:15px;font-weight:600;text-align:left}
+.sec-toggle .sec-go{transition:transform .15s;color:var(--ink-2);font-size:18px}
+.sec-toggle.open .sec-go{transform:rotate(180deg)}
+#foodResults .sec-toggle{margin-top:14px}
+#commonBody{margin-top:10px}
+#commonBody[hidden]{display:none}
+/* finestra a comparsa (bottom sheet) */
+.sheet-back{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:40}
+.sheet-back[hidden]{display:none}
+body.has-sheet{overflow:hidden}
+.pick.sheet{position:fixed;left:0;right:0;bottom:0;z-index:50;margin:0;max-height:88vh;overflow-y:auto;overscroll-behavior:contain;background:var(--surface);border:0;border-top:2px solid var(--accent);border-radius:22px 22px 0 0;padding:18px 20px calc(20px + env(safe-area-inset-bottom,0px));box-shadow:0 -8px 30px rgba(0,0,0,.25);max-width:640px;margin-inline:auto}
+.pick.sheet[hidden]{display:none}
+.sheet-x{width:46px;height:46px;flex:none;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);color:var(--ink);font-size:24px;line-height:1}
+.sheet .pick-head{flex-wrap:nowrap}
+.sheet .pick-head strong{font-size:18px;min-width:0}
+.sheet-when{font-size:14px;color:var(--ink-2);margin-top:-6px}
+.sheet .pick-actions{justify-content:center}
+.dish-row .dq{display:flex;align-items:center;gap:6px}
+.dish-row .dq input{width:92px;min-height:46px;padding:8px 10px;text-align:right}
+.dish-row .dq span{font-size:14px;color:var(--ink-2)}
+.dish-row.off .row-name{text-decoration:line-through;color:var(--ink-2)}
+.dish-row.off{opacity:.6}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:60;background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:999px;font-size:15px;font-weight:600;max-width:calc(100vw - 32px);text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+.toast[hidden]{display:none}

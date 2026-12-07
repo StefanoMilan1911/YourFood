@@ -60,22 +60,25 @@
         <div class="chips" id="listChips" role="group" aria-label="Liste di alimenti" style="margin-top:12px" hidden></div>
         <div class="results" id="foodResults"></div>
         <div class="common" id="commonBox">
-          <div class="eyebrow">Alimenti comuni</div>
-          <div class="chips" id="catChips" role="group" aria-label="Categorie di alimenti comuni"></div>
-          <div class="results" id="commonResults"></div>
+          <button type="button" class="sec-toggle" data-toggle="common" id="commonToggle" aria-expanded="false" aria-controls="commonBody"><span>Alimenti comuni</span><span class="sec-go" aria-hidden="true">▾</span></button>
+          <div id="commonBody" hidden>
+            <div class="chips" id="catChips" role="group" aria-label="Categorie di alimenti comuni"></div>
+            <div class="results" id="commonResults"></div>
+          </div>
         </div>
-        <div class="varbox" id="varBox" hidden>
-          <div class="field" id="varCutField"><span>Parte</span><div class="chips" id="varCut"></div></div>
-          <div class="field" id="varHowField"><span>Come lo mangi</span><div class="chips" id="varHow"></div></div>
-        </div>
-        <div class="pick" id="foodPick" hidden>
-          <div class="pick-head"><strong id="pickName"></strong><span class="pick-actions"><button class="link" type="button" id="pickEdit">Modifica</button><button class="link" type="button" id="pickCancel">Annulla</button></span></div>
+        <div class="pick sheet" id="foodPick" role="dialog" aria-modal="true" aria-labelledby="pickName" hidden>
+          <div class="pick-head"><strong id="pickName"></strong><button class="sheet-x" type="button" id="pickCancel" aria-label="Chiudi">&times;</button></div>
+          <div class="sheet-when" id="pickWhen"></div>
+<div class="varbox" id="varBox" hidden>
+            <div class="field" id="varCutField"><span>Parte</span><div class="chips" id="varCut"></div></div>
+            <div class="field" id="varHowField"><span>Come lo mangi</span><div class="chips" id="varHow"></div></div>
+          </div>
           <div class="muted" id="pickNote"></div>
           <div class="pick-row">
             <label class="field"><span id="pickGLabel">Quantità (g)</span><input id="pickG" type="number" inputmode="decimal" min="1" step="1"></label>
             <div class="preview" id="pickPreview"></div>
           </div>
-          <div class="chips adj" role="group" aria-label="Cambia la quantità">
+          <div class="chips adj" id="pickAdj" role="group" aria-label="Cambia la quantità">
             <button type="button" class="chip" data-adj="pickG" data-d="-50">−50</button>
             <button type="button" class="chip" data-adj="pickG" data-d="-10">−10</button>
             <button type="button" class="chip" data-adj="pickG" data-d="10">+10</button>
@@ -83,6 +86,7 @@
           </div>
           <p class="pickdetail" id="pickDetail"></p>
           <button class="btn" type="button" id="pickAdd">Aggiungi</button>
+          <div class="pick-actions"><button class="link" type="button" id="pickEdit">Modifica</button></div>
         </div>
         <p class="msg" id="addMsg" role="status"></p>
         <details class="custom" id="newFood">
@@ -129,13 +133,16 @@
         <h2 class="h">Piatti salvati</h2>
         <div class="chips mealchips" role="group" aria-label="Pasto"></div>
         <div id="dishList" class="results"></div>
-        <div class="pick" id="dishPick" hidden>
+        <div class="pick sheet" id="dishPick" role="dialog" aria-modal="true" aria-label="Piatto salvato" hidden>
           <div class="pick-head">
             <label class="field" style="flex:1"><span>Nome del piatto</span><input id="dishName" type="text" maxlength="60"></label>
+            <button class="sheet-x" type="button" id="dishClose" aria-label="Chiudi">&times;</button>
           </div>
+          <div class="sheet-when" id="dishWhen"></div>
+          <p class="pickdetail">Cambia le quantità di ogni alimento. Con &times; lo togli solo da questa volta.</p>
           <ul class="list" id="dishItems"></ul>
           <div class="pick-row">
-            <label class="field"><span>Porzioni</span><input id="dishMult" type="number" inputmode="decimal" min="0.25" step="0.25" value="1"></label>
+            <label class="field"><span>Porzioni (tutto insieme)</span><input id="dishMult" type="number" inputmode="decimal" min="0.25" step="0.25" value="1"></label>
             <div class="preview" id="dishPreview"></div>
           </div>
           <div class="chips adj" role="group" aria-label="Cambia le porzioni">
@@ -143,11 +150,10 @@
             <button type="button" class="chip" data-adj="dishMult" data-d="0.5">+½</button>
             <button type="button" class="chip" data-adj="dishMult" data-d="1">+1</button>
           </div>
-          <p class="pickdetail">1 = come l'hai salvato, 0,5 = metà, 2 = doppio.</p>
           <button class="btn" type="button" id="dishAdd">Aggiungi</button>
+          <button class="btn alt" type="button" id="dishSaveQ">Salva queste quantità nel piatto</button>
           <div class="pick-actions">
             <button class="link" type="button" id="dishDel">Elimina piatto</button>
-            <button class="link" type="button" id="dishClose">Chiudi</button>
           </div>
         </div>
         <p class="msg" id="dishMsg" role="status"></p>
@@ -307,6 +313,8 @@
   </nav>
 </div>
 
+<div class="sheet-back" id="sheetBack" hidden></div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 <script src="foods.js"></script>
 <script src="app.js"></script>
 </body>
