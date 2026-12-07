@@ -437,7 +437,7 @@ function pickCommon(keep){
   const f=cmn.f, v=f.v.find(x=>x.cut===cmn.cut&&x.how===cmn.how)||f.v[0];
   const name=[f.n,v.cut,v.how].filter(Boolean).join(', ');
   const note=(v.est?'Valore stimato: controllalo su una tabella o sull\'etichetta. ':'')+f.tip;
-  openPick({id:'cmn:'+f.id+':'+v.cut+':'+v.how,n:name,k:v.k,p:v.p,c:v.c,f:v.f,g:v.g||100,u:0,un:f.un,list:'',x:v.fib?[{n:'Fibre',v:v.fib,u:'g'}]:[],note:note.trim(),common:true},!!keep&&!v.g);
+  openPick({id:'cmn:'+f.id+':'+v.cut+':'+v.how,n:name,k:v.k,p:v.p,c:v.c,f:v.f,g:v.g||100,u:0,un:f.un,list:'',x:(v.fib?[{n:'Fibre',v:v.fib,u:'g'}]:[]).concat(v.x||[]),note:note.trim(),common:true},!!keep&&!v.g);
 }
 function updatePreview(){
   const g=parseFloat($('#pickG').value), el=$('#pickPreview'), dt=$('#pickDetail');

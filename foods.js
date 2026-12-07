@@ -1,12 +1,22 @@
 /* Alimenti comuni, valori ogni 100 g (o 100 ml) di parte edibile.
    Riga: [parte, cottura, kcal, proteine, carboidrati, grassi, fibre, flag]
+   Riga lunga: [..., fibre, flag, g, extra] con extra = [[nome,valore,unita],...] (es. zuccheri, ferro).
    g = quantita' di default in g/ml (es. un panino intero). flag 's' = valore STIMATO da me (friggitrice ad aria, olio aggiunto, impanature): controllalo.
    Gli altri valori sono quelli che ricordo dalle tabelle USDA e CREA: vanno comunque verificati. */
 const COMMON=[];
 (function(){
-const FF='Fast food',SA='Salse e condimenti',C='Carne',P='Pesce',U='Uova e latticini',G='Cereali e patate',L='Legumi',V='Verdure',R='Frutta',A='Altro';
+const PR='Prodotti con etichetta',FF='Fast food',SA='Salse e condimenti',C='Carne',P='Pesce',U='Uova e latticini',G='Cereali e patate',L='Legumi',V='Verdure',R='Frutta',A='Altro';
 const cr='crudo',pia='alla piastra',fo='al forno',bo='bollito',ar='in friggitrice ad aria',pa='in padella con olio',fr='fritto impanato',ct='cotto';
-function F(n,cat,un,rows,tip){COMMON.push({id:'c'+COMMON.length,n,cat,un,tip:tip||'',v:rows.map(r=>({cut:r[0],how:r[1],k:r[2],p:r[3],c:r[4],f:r[5],fib:r[6]||0,est:r[7]==='s',g:r[8]||0}))});}
+function F(n,cat,un,rows,tip){COMMON.push({id:'c'+COMMON.length,n,cat,un,tip:tip||'',v:rows.map(r=>({cut:r[0],how:r[1],k:r[2],p:r[3],c:r[4],f:r[5],fib:r[6]||0,est:r[7]==='s',g:r[8]||0,x:(r[9]||[]).map(e=>({n:e[0],v:e[1],u:e[2]}))}))});}
+/* Prodotti con etichetta: valori ogni 100 g letti dalla confezione (non stimati) */
+const LAB='Valori letti dall\'etichetta della confezione.';
+F('Riso (da crudo)',PR,'g',[['','',350,7,77,1.1,2,'',80,[['Zuccheri',0.4,'g'],['Grassi saturi',0.3,'g'],['Sale',0.01,'g']]]],LAB+' Peso da crudo, porzione 80 g (circa 12 porzioni nella confezione).');
+F('Pane integrale a fette',PR,'g',[['','',257,9.2,41.3,4.4,7.2,'',25,[['Zuccheri',6.6,'g'],['Grassi saturi',0.6,'g'],['Sale',1.34,'g']]]],LAB+' Una fetta pesa 25 g (la confezione ne contiene 16).');
+F('Briosche croissant Balconi',PR,'g',[['','',402,9,51,18,0,'',40,[['Zuccheri',14,'g'],['Grassi saturi',9.4,'g'],['Sale',1.12,'g']]]],LAB+' Un croissant pesa circa 40 g (9 nella confezione). La fibra non è indicata.');
+F('Passata Mutti',PR,'g',[['','',36,1.6,5.1,0.5,0,'',100,[['Zuccheri',4.5,'g'],['Grassi saturi',0.1,'g'],['Sale',0.5,'g']]]],LAB+' Grassi e saturi sono scritti come "meno di 0,5 g" e "meno di 0,1 g": ho messo il massimo. La fibra non è indicata.');
+F('Fagioli occhio Colfiorito (secchi)',PR,'g',[['','',336,23.5,60,1.3,10.6,'',50,[['Zuccheri',6.9,'g'],['Grassi saturi',0.3,'g'],['Sale',0.04,'g'],['Ferro',8.27,'mg'],['Fosforo',424,'mg']]]],LAB+' Peso da secchi, porzione 50 g. Una volta cotti pesano molto di più e i valori per 100 g sono più bassi.');
+F('Lenticchie verdi Esselunga (secche)',PR,'g',[['','',334,25,49,1.6,12,'',70,[['Zuccheri',1.1,'g'],['Grassi saturi',0.3,'g'],['Sale',0.03,'g'],['Vitamina B1',0.5,'mg'],['Ferro',5.8,'mg'],['Fosforo',334,'mg'],['Magnesio',98,'mg']]]],LAB+' Peso da secche, porzione 70 g. Cotte pesano molto di più: per le cotte usa "Lenticchie, cotte" in Legumi.');
+F('Ceci in scatola (sgocciolati)',PR,'g',[['','',125,6.7,16.8,2.2,5.8,'',100,[['Zuccheri',0.7,'g'],['Grassi saturi',0.3,'g'],['Sale',0.8,'g']]]],LAB+' Valori per 100 g di prodotto sgocciolato.');
 /* Carne */
 F('Pollo',C,'g',[
  ['petto, senza pelle',cr,120,22.5,0,2.6],['petto, senza pelle',pia,165,31,0,3.6],['petto, senza pelle',fo,160,30,0,3.5],['petto, senza pelle',bo,151,29,0,3.2],
@@ -122,4 +132,4 @@ F('Cioccolato fondente 70%',A,'g',[['','',598,7.8,46,43,11]]);
 F('Miele',A,'g',[['','',304,0.3,82,0,0]]);
 F('Proteine in polvere (whey)',A,'g',[['valori tipici','',380,80,6,5,0,'s']],'Cambia molto da marca a marca: meglio usare l\'etichetta del tuo barattolo.');
 })();
-const COMMON_CATS=['Carne','Pesce','Uova e latticini','Cereali e patate','Legumi','Verdure','Frutta','Fast food','Salse e condimenti','Altro'];
+const COMMON_CATS=['Prodotti con etichetta','Carne','Pesce','Uova e latticini','Cereali e patate','Legumi','Verdure','Frutta','Fast food','Salse e condimenti','Altro'];
