@@ -218,7 +218,11 @@ function setStatus(kind){
   };
   el.textContent=map[kind]||'';
   el.dataset.kind=kind==='local'?'saved':kind;
+  clearTimeout(statusTimer);
+  el.hidden=(kind==='loading'||kind==='ready');
+  if(kind==='saved'||kind==='local') statusTimer=setTimeout(()=>{el.hidden=true;},2500);
 }
+let statusTimer=null;
 const timers={}, chains={};
 function dataFor(key){
   if(key==='profile') return clone(S.profile);

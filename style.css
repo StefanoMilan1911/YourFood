@@ -230,3 +230,5 @@ button.brand{background:none;border:0;padding:6px 8px 6px 0;color:inherit;font:i
 .dmode{min-height:46px;padding:6px 10px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink-2);font-size:13px;font-weight:600;white-space:nowrap}
 .dish-row{grid-template-columns:minmax(0,1fr) auto auto}
 @media (max-width:420px){.dish-row{grid-template-columns:minmax(0,1fr) auto;} .dish-row .x{grid-column:2;grid-row:1} .dish-row .dq{grid-column:1 / -1}}
+
+.status[hidden]{display:none}

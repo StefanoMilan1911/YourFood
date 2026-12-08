@@ -13,7 +13,7 @@
 <div id="app" aria-busy="true">
   <header class="top">
     <button type="button" class="brand" data-tab="obiettivi" aria-label="Obiettivi e i tuoi dati"><img class="logo" src="logo.png" alt="" width="32" height="32">YourFood<span class="brand-go" aria-hidden="true">›</span></button>
-    <div class="status" id="status" data-kind="loading" role="status">Carico i tuoi dati</div>
+    <div class="status" id="status" data-kind="loading" role="status" hidden>Carico i tuoi dati</div>
   </header>
 
   <main>
@@ -31,11 +31,11 @@
 
       <div class="subnav" role="group" aria-label="Sezioni di oggi">
         <button type="button" class="chip" data-sub="riepilogo" aria-pressed="true">Riepilogo</button>
-        <button type="button" class="chip" data-sub="pasti" aria-pressed="false">Pasti</button>
+        <button type="button" class="chip" data-sub="pasti" aria-pressed="false">Pasti oggi</button>
         <button type="button" class="chip" data-sub="aggiungi" aria-pressed="false">Aggiungi</button>
-        <button type="button" class="chip" data-sub="piatti" aria-pressed="false">Piatti</button>
+        <button type="button" class="chip" data-sub="piatti" aria-pressed="false">Piatti salvati</button>
         <button type="button" class="chip" data-sub="acqua" aria-pressed="false">Acqua</button>
-        <button type="button" class="chip" data-sub="attivita" aria-pressed="false">Attività</button>
+        <button type="button" class="chip" data-sub="attivita" aria-pressed="false">Attività oggi</button>
       </div>
 
       <div class="card mini" id="miniNumbers" hidden></div>
