@@ -293,6 +293,37 @@ function renderDayCard(){
   $('#dayCard').innerHTML='<h2 class="h">Attività del giorno</h2><p class="hint" style="margin-top:-4px;margin-bottom:12px">Cosa fai in questo giorno? La scelta vale solo per questo giorno.</p><div class="chips acts" role="group" aria-label="Tipo di giornata">'+chips+'</div>'+
     (hasP?row('Piscina','swimMin','swimInt'):'')+(hasA?row('Allenamento con pesi','gymMin','gymInt'):'');
 }
+/* ---------- serie di giorni (costanza) ---------- */
+/* Giorno "rispettato": kcal tra 90% e 110% dell'obiettivo e proteine almeno al 90%. Senza cibo registrato = non rispettato. */
+function dayState(date){
+  const d=S.days[date];
+  if(!d||!d.entries||!d.entries.length) return 'none';
+  const c=calc(S.profile,d), t=totals(d);
+  return (t.kcal>=0.9*c.target&&t.kcal<=1.1*c.target&&t.p>=0.9*c.prot)?'ok':'miss';
+}
+function streakInfo(){
+  let cur=0, d=TODAY;
+  if(dayState(d)!=='ok') d=addDays(d,-1);
+  while(dayState(d)==='ok'){cur++;d=addDays(d,-1);}
+  const dates=Object.keys(S.days).filter(k=>dayState(k)==='ok').sort();
+  let best=0,run=0,prev=null;
+  dates.forEach(k=>{run=(prev&&daysBetween(prev,k)===1)?run+1:1;if(run>best)best=run;prev=k;});
+  const strip=[];
+  for(let i=13;i>=0;i--){const k=addDays(TODAY,-i);strip.push({k:k,st:dayState(k),today:i===0});}
+  const days30=[];for(let i=0;i<30;i++) days30.push(dayState(addDays(TODAY,-i)));
+  return {cur:cur,best:Math.max(best,cur),strip:strip,ok30:days30.filter(x=>x==='ok').length};
+}
+function streakHtml(){
+  const s=streakInfo();
+  const head='<button type="button" class="sec-toggle'+(ui.streak?' open':'')+'" data-toggle="streak" aria-expanded="'+ui.streak+'"><span>Serie · '+pl(s.cur,'giorno','giorni')+' di fila</span><span class="sec-go" aria-hidden="true">▾</span></button>';
+  if(!ui.streak) return head;
+  const dots=s.strip.map(x=>{const w=parse(x.k).toLocaleDateString('it-IT',{weekday:'short'}).slice(0,1).toUpperCase();
+    return '<span class="sd '+x.st+(x.today?' today':'')+'" title="'+x.k+'"><i></i><em>'+w+'</em></span>';}).join('');
+  return head+'<div class="streak"><div class="st-big"><b>'+s.cur+'</b><span>'+(s.cur===1?'giorno':'giorni')+' di fila</span></div>'+
+    '<div class="st-sub">Record: <b>'+s.best+'</b> · Ultimi 30 giorni: <b>'+s.ok30+'</b> su 30</div>'+
+    '<div class="st-dots" role="img" aria-label="Ultimi 14 giorni">'+dots+'</div>'+
+    '<p class="hint">Un giorno conta se mangi tra il 90% e il 110% delle calorie e raggiungi almeno il 90% delle proteine. Oggi entra nella serie solo quando lo raggiungi: se non l\'hai ancora fatto, la serie non si rompe.</p></div>';
+}
 const VIT=[['vitamina a','Vitamina A'],['vitamina c','Vitamina C'],['vitamina d','Vitamina D'],['vitamina e','Vitamina E'],['vitamina k','Vitamina K'],['vitamina b1','Vitamina B1 (tiamina)'],['vitamina b2','Vitamina B2 (riboflavina)'],['vitamina b3','Vitamina B3 (niacina)'],['vitamina b6','Vitamina B6'],['vitamina b12','Vitamina B12'],['vitamina b9','Folato (B9)'],['calcio','Calcio'],['ferro','Ferro'],['magnesio','Magnesio'],['zinco','Zinco'],['potassio','Potassio']];
 const VIT_REFS=new Set(VIT.map(v=>REF_MAP.get(v[0])));
 function vitHtml(d,c){
@@ -349,7 +380,7 @@ function renderNumbers(){
     '<div class="kcalrow"><span><b>'+fmt(t.kcal)+'</b> kcal mangiate</span><span>'+(left>=0?'ne restano <b>'+fmt(left)+'</b>':'<b>'+fmt(-left)+'</b> oltre')+'</span></div>'+
     '<div class="bar lane" style="--bar:var('+(over?'--warn':'--accent')+')"><i style="width:'+pct+'%"></i></div>'+
     '<div class="macros">'+mrow('Proteine',t.p,c.prot,'p')+mrow('Carboidrati',t.c,c.carb,'c')+mrow('Grassi',t.f,c.fat,'f')+wrow+'</div>'+
-    '<div class="form-actions quick"><button class="btn" type="button" data-sub-go="aggiungi">Aggiungi cibo</button><button class="btn alt" type="button" data-sub-go="acqua">Segna acqua</button></div>'+vitHtml(d,c)+xhtml;
+    '<div class="form-actions quick"><button class="btn" type="button" data-sub-go="aggiungi">Aggiungi cibo</button><button class="btn alt" type="button" data-sub-go="acqua">Segna acqua</button></div>'+streakHtml()+vitHtml(d,c)+xhtml;
   renderMini();
   renderWater();
 }
@@ -482,7 +513,7 @@ function setTheme(id){
 }
 let cmn=null;
 const UI_KEY='yourfood.ui';
-const ui=(function(){let u={recent:true,common:false,vit:false};try{const r=JSON.parse(localStorage.getItem(UI_KEY)||'null');if(r&&typeof r==='object'){if(typeof r.recent==='boolean')u.recent=r.recent;if(typeof r.common==='boolean')u.common=r.common;if(typeof r.vit==='boolean')u.vit=r.vit;}}catch(e){}return u;})();
+const ui=(function(){let u={recent:true,common:false,vit:false,streak:true};try{const r=JSON.parse(localStorage.getItem(UI_KEY)||'null');if(r&&typeof r==='object'){if(typeof r.recent==='boolean')u.recent=r.recent;if(typeof r.common==='boolean')u.common=r.common;if(typeof r.vit==='boolean')u.vit=r.vit;if(typeof r.streak==='boolean')u.streak=r.streak;}}catch(e){}return u;})();
 function saveUi(){try{localStorage.setItem(UI_KEY,JSON.stringify(ui));}catch(e){}}
 function syncToggles(){
   const q=$('#foodSearch').value.trim();
@@ -706,7 +737,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.themeApply!==undefined){if(themeSel!==themeApplied){setTheme(themeSel);toast('Tema applicato');}return;}
   if(t.dataset.themeReset!==undefined){setTheme('auto');toast('Tema originale ripristinato');return;}
   if(t.dataset.dmode!==undefined){const n=+t.dataset.dmode;S.dishX[n]=!S.dishX[n];renderDishItems();return;}
-  if(t.dataset.toggle){ui[t.dataset.toggle]=!ui[t.dataset.toggle];saveUi();if(t.dataset.toggle==='vit'){renderNumbers();return;}renderResults();syncToggles();return;}
+  if(t.dataset.toggle){ui[t.dataset.toggle]=!ui[t.dataset.toggle];saveUi();if(t.dataset.toggle==='vit'||t.dataset.toggle==='streak'){renderNumbers();return;}renderResults();syncToggles();return;}
   if(t.dataset.vcut!==undefined){if(cmn){cmn.cut=t.dataset.vcut;renderVariants();pickCommon(true);}return;}
   if(t.dataset.vhow!==undefined){if(cmn){cmn.how=t.dataset.vhow;renderVariants();pickCommon(true);}return;}
   if(t.dataset.adj){
