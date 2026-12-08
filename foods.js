@@ -10,7 +10,8 @@ const cr='crudo',pia='alla piastra',fo='al forno',bo='bollito',ar='in friggitric
 function F(n,cat,un,rows,tip){COMMON.push({id:'c'+COMMON.length,n,cat,un,tip:tip||'',v:rows.map(r=>({cut:r[0],how:r[1],k:r[2],p:r[3],c:r[4],f:r[5],fib:r[6]||0,est:r[7]==='s',g:r[8]||0,x:(r[9]||[]).map(e=>({n:e[0],v:e[1],u:e[2]}))}))});}
 /* Prodotti con etichetta: valori ogni 100 g letti dalla confezione (non stimati) */
 const LAB='Valori letti dall\'etichetta della confezione.';
-F('Riso (da crudo)',PR,'g',[['','',350,7,77,1.1,2,'',80,[['Zuccheri',0.4,'g'],['Grassi saturi',0.3,'g'],['Sale',0.01,'g']]]],LAB+' Peso da crudo, porzione 80 g (circa 12 porzioni nella confezione).');
+F('Riso parboiled (da crudo)',PR,'g',[['','',350,7,77,1.1,2,'',80,[['Zuccheri',0.4,'g'],['Grassi saturi',0.3,'g'],['Sale',0.01,'g']]]],LAB+' Peso da crudo, porzione 80 g (circa 12 porzioni nella confezione).');
+F('Quinoa bianca Pedon (secca)',PR,'g',[['','',342,12,57,5.8,6.8,'',70,[['Zuccheri',3.5,'g'],['Grassi saturi',0.8,'g'],['Sale',0.05,'g']]]],LAB+' Peso da secca. Porzione di partenza 70 g: è una mia stima (sulla confezione 200 g bastano per 3 persone). Cotta in pentola, 1 parte di quinoa e 2 di acqua, assorbe l\'acqua e pesa circa 2,5-3 volte di più.');
 F('Pane integrale a fette',PR,'g',[['','',257,9.2,41.3,4.4,7.2,'',25,[['Zuccheri',6.6,'g'],['Grassi saturi',0.6,'g'],['Sale',1.34,'g']]]],LAB+' Una fetta pesa 25 g (la confezione ne contiene 16).');
 F('Briosche croissant Balconi',PR,'g',[['','',402,9,51,18,0,'',40,[['Zuccheri',14,'g'],['Grassi saturi',9.4,'g'],['Sale',1.12,'g']]]],LAB+' Un croissant pesa circa 40 g (9 nella confezione). La fibra non è indicata.');
 F('Passata Mutti',PR,'g',[['','',36,1.6,5.1,0.5,0,'',100,[['Zuccheri',4.5,'g'],['Grassi saturi',0.1,'g'],['Sale',0.5,'g']]]],LAB+' Grassi e saturi sono scritti come "meno di 0,5 g" e "meno di 0,1 g": ho messo il massimo. La fibra non è indicata.');
