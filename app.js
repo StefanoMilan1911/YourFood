@@ -142,15 +142,15 @@ const REF=[
   {n:['vitamina b6','piridossina'],v:1.3,u:'mg',type:'min'},
   {n:['vitamina b9','folati','folato','acido folico'],v:400,u:'µg',type:'min'},
   {n:['vitamina b12','cobalamina'],v:2.4,u:'µg',type:'min'},
-  {n:['vitamina c','acido ascorbico'],m:90,f:75,u:'mg',type:'min'},
+  {n:['vitamina c','acido ascorbico'],m:90,f:75,ym:75,u:'mg',type:'min'},
   {n:['vitamina d','colecalciferolo'],v:15,u:'µg',type:'min'},
   {n:['vitamina e','tocoferolo'],v:15,u:'mg',type:'min'},
-  {n:['vitamina k'],m:120,f:90,u:'µg',type:'min'},
-  {n:['calcio'],v:1000,u:'mg',type:'min'},
-  {n:['ferro'],m:8,f:18,u:'mg',type:'min'},
-  {n:['magnesio'],m:400,f:310,u:'mg',type:'min'},
+  {n:['vitamina k'],m:120,f:90,ym:75,u:'µg',type:'min'},
+  {n:['calcio'],v:1000,ym:1300,u:'mg',type:'min'},
+  {n:['ferro'],m:8,f:18,ym:11,u:'mg',type:'min'},
+  {n:['magnesio'],m:400,f:310,ym:410,u:'mg',type:'min'},
   {n:['fosforo'],v:550,u:'mg',type:'min'},
-  {n:['potassio'],m:3400,f:2600,u:'mg',type:'min'},
+  {n:['potassio'],m:3400,f:2600,ym:3000,u:'mg',type:'min'},
   {n:['zinco'],m:11,f:8,u:'mg',type:'min'},
   {n:['selenio'],v:55,u:'µg',type:'min'},
   {n:['iodio'],v:150,u:'µg',type:'min'}
@@ -163,6 +163,7 @@ function refFor(name,p,target){
   if(!r) return null;
   let v=r.v;
   if(r.m!==undefined) v=p.sex==='F'?r.f:r.m;
+  if(r.ym!==undefined&&p.sex!=='F'&&p.age<19) v=r.ym;
   if(r.perKcal) v=r.perKcal*target/1000;
   if(r.pctE) v=r.pctE/100*target/r.per;
   return {g:v*TO_G[r.u],type:r.type};
@@ -312,7 +313,7 @@ function vitHtml(d,c){
     const sub=!n?'':known?'dato in '+known+' su '+pl(n,'alimento','alimenti'):'nessun alimento ha questo dato';
     return '<li class="xi"><span>'+esc(v[1])+'</span><b>'+right+'</b><div class="bar thin" style="--bar:var('+(pct>=100?'--ok':'--accent')+')"><i style="width:'+Math.min(100,pct)+'%"></i></div>'+(sub?'<small class="xs">'+sub+'</small>':'')+'</li>';
   }).join('');
-  return head+'<ul class="xlist vit">'+rows+'</ul><p class="hint">Conto solo gli alimenti che hanno il dato: se manca, il valore è sconosciuto, non zero. Riferimenti giornalieri per adulti (NIH).</p>';
+  return head+'<ul class="xlist vit">'+rows+'</ul><p class="hint">Conto solo gli alimenti che hanno il dato: se manca, il valore è sconosciuto, non zero. Riferimenti giornalieri NIH per la tua età e il tuo sesso (uomini 14-18 anni fino ai 18, poi adulti).</p>';
 }
 function renderNumbers(){
   const d=getDay(S.date), c=calc(S.profile,d), t=totals(d);

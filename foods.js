@@ -25,7 +25,7 @@ F('Pollo',C,'g',[
  ['coscia, con pelle',cr,211,16.7,0,15.3],['coscia, con pelle',fo,225,24,0,14],['coscia, con pelle',ar,235,24,0,15,0,'s'],
  ['fuso (parte bassa della zampa), senza pelle',cr,116,20,0,3.6],['fuso (parte bassa della zampa), senza pelle',fo,155,24.2,0,5.7],
  ['fuso (parte bassa della zampa), con pelle',fo,190,24,0,9.5],['fuso (parte bassa della zampa), con pelle',ar,200,24,0,10.5,0,'s'],['fuso (parte bassa della zampa), con pelle',fr,260,20,10,15,0,'s'],
- ['ali, con pelle',cr,191,17.5,0,13],['ali, con pelle',fo,250,26,0,16],['ali, con pelle',ar,260,26,0,17,0,'s'],['ali, con pelle',fr,320,24,10,20,0,'s']
+ ['ali, con pelle',cr,191,17.5,0,13],['ali, con pelle',fo,254,23.8,0,16.9],['ali, con pelle',ar,260,26,0,17,0,'s'],['ali, con pelle',fr,320,24,10,20,0,'s']
 ],'Peso a crudo e peso a cotto sono diversi: scegli la riga che corrisponde a come pesi.');
 F('Tacchino, petto',C,'g',[['',cr,105,24,0,1],['',pia,135,30,0,1.5],['',fo,135,30,0,1],['',ar,140,31,0,1.5,0,'s'],['',fr,230,24,9,11,0,'s']]);
 F('Manzo',C,'g',[
@@ -36,10 +36,10 @@ F('Maiale, lonza',C,'g',[['',cr,140,21,0,6],['',pia,190,29,0,7.5]]);
 F('Salumi',C,'g',[['bresaola','',150,32,0,2],['prosciutto crudo','',270,27,0,18],['prosciutto cotto','',215,19,0.5,15]]);
 /* Pesce */
 F('Salmone',P,'g',[['',cr,208,20,0,13],['',fo,206,22,0,12.4],['',pia,215,23,0,13],['',ar,215,23,0,13,0,'s'],['',pa,245,22,0,17,0,'s']]);
-F('Tonno',P,'g',[['fresco',cr,110,24,0,1],['fresco',pia,140,29,0,1.5],['in scatola al naturale (sgocciolato)','',103,23,0,1],['sott\'olio (sgocciolato)','',190,26,0,9]]);
+F('Tonno',P,'g',[['fresco',cr,110,24,0,1],['fresco',pia,140,29,0,1.5],['in scatola al naturale (sgocciolato)','',103,25.1,0,0.3],['sott\'olio (sgocciolato)','',192,25.2,0,10.1]]);
 F('Merluzzo',P,'g',[['',cr,82,18,0,0.7],['',fo,105,23,0,0.9],['',bo,90,20,0,0.8],['',fr,200,16,11,10,0,'s']]);
-F('Orata',P,'g',[['',cr,100,19,0,2.5],['',fo,125,23,0,3.5],['',pia,125,23,0,3.5]]);
-F('Gamberi',P,'g',[['',cr,85,18,0.5,1],['',ct,99,24,0.2,0.3]]);
+F('Orata',P,'g',[['',cr,159,19.7,1.2,8.4],['',fo,191,23.6,1.4,10.1,0,'s'],['',pia,191,23.6,1.4,10.1,0,'s']],'Valori dell\'orata d\'allevamento (quella che si compra di solito). Orata pescata: circa 121 kcal, P 20,7, G 3,8 ogni 100 g.');
+F('Gamberi',P,'g',[['',cr,85,20.1,0.2,0.5],['',ct,99,24,0.2,0.3]]);
 /* Uova e latticini */
 F('Uovo',U,'g',[['intero',cr,143,12.6,0.7,9.5],['intero',bo,155,13,1.1,10.6],['intero',pa,196,13.6,0.8,14.8,0,'s'],['albume',cr,52,11,0.7,0.2],['tuorlo',cr,322,16,3.6,27]],'Un uovo medio senza guscio pesa circa 50 g: l\'app parte da 1 uovo.');
 F('Yogurt greco',U,'g',[['0% grassi','',59,10,3.6,0.4],['intero','',97,9,4,5]]);
@@ -57,13 +57,13 @@ F('Pasta di semola',G,'g',[['',cr,350,12,72,1.5,3],['',bo,158,5.8,31,0.9,1.8]],'
 F('Pasta integrale',G,'g',[['',cr,340,13,66,2.5,8],['',bo,150,6,29,1,4.5]]);
 F('Patata',G,'g',[['',cr,77,2,17,0.1,2.2],['',bo,87,1.9,20,0.1,1.8],['',fo,93,2.5,21,0.1,2.2],['',ar,130,2.8,24,3,2.2,'s'],['',fr,312,3.4,41,15,3.8]]);
 F('Patata dolce',G,'g',[['',cr,86,1.6,20,0.1,3],['',bo,76,1.4,18,0.1,2.5],['',fo,90,2,21,0.2,3.3],['',ar,125,2,24,3,3.3,'s']]);
-F('Pane',G,'g',[['bianco','',265,9,49,3.2,2.7],['integrale','',235,9.5,42,3,6]]);
+F('Pane',G,'g',[['bianco','',268,8.1,59.5,0.5,3.8],['integrale','',235,9.5,42,3,6]]);
 F('Fiocchi d\'avena',G,'g',[['',cr,370,13,60,7,10],['',ct,70,2.5,12,1.5,1.7]],'Cotti: in acqua, senza latte né zucchero.');
 /* Legumi */
 F('Ceci',L,'g',[['secchi','',364,19,61,6,17],['cotti','',164,8.9,27,2.6,7.6],['in scatola (sgocciolati)','',120,7,18,2.5,5]]);
 F('Lenticchie',L,'g',[['secche','',352,25,60,1.1,11],['cotte','',116,9,20,0.4,7.9]]);
 F('Fagioli',L,'g',[['cotti','',127,8.7,23,0.5,6.4],['in scatola (sgocciolati)','',90,6,14,0.5,5.5]]);
-F('Tofu',L,'g',[['','',76,8,1.9,4.8,0.3]]);
+F('Tofu',L,'g',[['','',130,14,1.5,7.5,1,'s']],'Valore medio del tofu compatto che si compra in Italia (120-155 kcal): meglio leggere la tua etichetta.');
 F('Tempeh',L,'g',[['','',192,20,7.6,11,0]]);
 /* Verdure */
 F('Broccoli',V,'g',[['',cr,34,2.8,7,0.4,2.6],['',ct,35,2.4,7.2,0.4,3.3]]);
@@ -91,15 +91,15 @@ F('Melone',R,'g',[['','',34,0.8,8,0.2,0.9]]);
 F('Pesca',R,'g',[['','',39,0.9,9.5,0.3,1.5]]);
 F('Albicocche',R,'g',[['','',48,1.4,11,0.4,2]]);
 F('Ciliegie',R,'g',[['','',63,1,16,0.2,2.1]]);
-F('Clementine',R,'g',[['','',53,0.8,13,0.3,1.7]]);
+F('Clementine',R,'g',[['','',47,0.9,12,0.2,1.7]]);
 F('Fichi',R,'g',[['','',74,0.8,19,0.3,2.9]]);
 /* Fast food: valori medi STIMATI da me, vedi nota */
 const FFN='Valori medi stimati da me. Le catene pubblicano i valori ufficiali sul loro sito: se vuoi precisione usa quelli (Salva tra i miei).';
 F('Kebab',FF,'g',[
- ['panino con carne, insalata e salsa','',200,11,17,10,1.5,'s',350],
- ['durum (rotolo)','',205,11,20,9,1.5,'s',350],
- ['piatto senza pane (carne, insalata, salsa)','',170,13,5,11,1,'s',250],
- ['solo carne','',215,18,2,15,0,'s',150]],'Panino e durum intero: circa 350 g. La salsa cambia molto il risultato. '+FFN);
+ ['panino con carne, insalata e salsa','',236,13,20,11.5,1.5,'s',350],
+ ['durum (rotolo)','',236,14,19,11.5,1.5,'s',350],
+ ['piatto senza pane (carne, insalata, salsa)','',230,13,5,17.5,1,'s',250],
+ ['solo carne','',272,21,2,20,0,'s',150]],'Panino e durum intero: circa 350 g. La salsa cambia molto il risultato. '+FFN);
 F('McDonald\'s',FF,'g',[
  ['Big Mac','',234,12,19,13.5,1.5,'s',215],
  ['Cheeseburger','',252,13.5,28,10.5,1.5,'s',119],
