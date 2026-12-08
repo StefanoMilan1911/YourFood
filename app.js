@@ -127,7 +127,7 @@ function waterGoal(p,d,actOv){
 }
 function waterTotal(d){return (d.water||[]).reduce((a,w)=>a+(+w.ml||0),0);}
 
-/* ---------- valori di riferimento giornalieri (LARN, adulti) ---------- */
+/* ---------- valori di riferimento giornalieri (adulti): vitamine e minerali = tabella NIH, il resto LARN ---------- */
 /* type 'min' = quota da raggiungere, 'max' = tetto da non superare. m/f = uomo/donna. */
 const REF=[
   {n:['fibre','fibra','fibre alimentari'],v:25,u:'g',type:'min'},
@@ -135,23 +135,23 @@ const REF=[
   {n:['grassi saturi','saturi','acidi grassi saturi'],pctE:10,per:9,u:'g',type:'max'},
   {n:['sale'],v:5,u:'g',type:'max'},
   {n:['sodio'],v:2000,u:'mg',type:'max'},
-  {n:['vitamina a','retinolo'],m:750,f:650,u:'µg',type:'min'},
-  {n:['vitamina b1','tiamina','vitamina b1 (tiamina)'],perKcal:0.4,u:'mg',type:'min'},
-  {n:['vitamina b2','riboflavina','vitamina b2 (riboflavina)'],v:1.6,u:'mg',type:'min'},
-  {n:['vitamina b3','niacina','vitamina b3 (niacina)','vitamina pp'],v:18,u:'mg',type:'min'},
-  {n:['vitamina b6','piridossina'],m:1.6,f:1.4,u:'mg',type:'min'},
-  {n:['vitamina b9','folati','folato','acido folico'],v:330,u:'µg',type:'min'},
-  {n:['vitamina b12','cobalamina'],v:4,u:'µg',type:'min'},
-  {n:['vitamina c','acido ascorbico'],m:105,f:85,u:'mg',type:'min'},
+  {n:['vitamina a','retinolo'],m:900,f:700,u:'µg',type:'min'},
+  {n:['vitamina b1','tiamina','vitamina b1 (tiamina)'],m:1.2,f:1.1,u:'mg',type:'min'},
+  {n:['vitamina b2','riboflavina','vitamina b2 (riboflavina)'],m:1.3,f:1.1,u:'mg',type:'min'},
+  {n:['vitamina b3','niacina','vitamina b3 (niacina)','vitamina pp'],m:16,f:14,u:'mg',type:'min'},
+  {n:['vitamina b6','piridossina'],v:1.3,u:'mg',type:'min'},
+  {n:['vitamina b9','folati','folato','acido folico'],v:400,u:'µg',type:'min'},
+  {n:['vitamina b12','cobalamina'],v:2.4,u:'µg',type:'min'},
+  {n:['vitamina c','acido ascorbico'],m:90,f:75,u:'mg',type:'min'},
   {n:['vitamina d','colecalciferolo'],v:15,u:'µg',type:'min'},
-  {n:['vitamina e','tocoferolo'],m:13,f:12,u:'mg',type:'min'},
-  {n:['vitamina k'],m:135,f:125,u:'µg',type:'min'},
-  {n:['calcio'],v:950,u:'mg',type:'min'},
-  {n:['ferro'],m:10,f:18,u:'mg',type:'min'},
-  {n:['magnesio'],v:350,u:'mg',type:'min'},
+  {n:['vitamina e','tocoferolo'],v:15,u:'mg',type:'min'},
+  {n:['vitamina k'],m:120,f:90,u:'µg',type:'min'},
+  {n:['calcio'],v:1000,u:'mg',type:'min'},
+  {n:['ferro'],m:8,f:18,u:'mg',type:'min'},
+  {n:['magnesio'],m:400,f:310,u:'mg',type:'min'},
   {n:['fosforo'],v:550,u:'mg',type:'min'},
-  {n:['potassio'],v:4500,u:'mg',type:'min'},
-  {n:['zinco'],m:12,f:9,u:'mg',type:'min'},
+  {n:['potassio'],m:3400,f:2600,u:'mg',type:'min'},
+  {n:['zinco'],m:11,f:8,u:'mg',type:'min'},
   {n:['selenio'],v:55,u:'µg',type:'min'},
   {n:['iodio'],v:150,u:'µg',type:'min'}
 ];
@@ -292,6 +292,28 @@ function renderDayCard(){
   $('#dayCard').innerHTML='<h2 class="h">Attività del giorno</h2><p class="hint" style="margin-top:-4px;margin-bottom:12px">Cosa fai in questo giorno? La scelta vale solo per questo giorno.</p><div class="chips acts" role="group" aria-label="Tipo di giornata">'+chips+'</div>'+
     (hasP?row('Piscina','swimMin','swimInt'):'')+(hasA?row('Allenamento con pesi','gymMin','gymInt'):'');
 }
+const VIT=[['vitamina a','Vitamina A'],['vitamina c','Vitamina C'],['vitamina d','Vitamina D'],['vitamina e','Vitamina E'],['vitamina k','Vitamina K'],['vitamina b1','Vitamina B1 (tiamina)'],['vitamina b2','Vitamina B2 (riboflavina)'],['vitamina b3','Vitamina B3 (niacina)'],['vitamina b6','Vitamina B6'],['vitamina b12','Vitamina B12'],['vitamina b9','Folato (B9)'],['calcio','Calcio'],['ferro','Ferro'],['magnesio','Magnesio'],['zinco','Zinco'],['potassio','Potassio']];
+const VIT_REFS=new Set(VIT.map(v=>REF_MAP.get(v[0])));
+function vitHtml(d,c){
+  const sum=new Map(), cnt=new Map();
+  d.entries.forEach(e=>{
+    const seen=new Set();
+    (e.x||[]).forEach(x=>{const r=REF_MAP.get(norm(x.n));if(!r||!VIT_REFS.has(r)) return;sum.set(r,(sum.get(r)||0)+x.v*(TO_G[x.u]||1));seen.add(r);});
+    seen.forEach(r=>cnt.set(r,(cnt.get(r)||0)+1));
+  });
+  const n=d.entries.length;
+  const withData=VIT.filter(v=>cnt.get(REF_MAP.get(v[0]))).length;
+  const head='<button type="button" class="sec-toggle'+(ui.vit?' open':'')+'" data-toggle="vit" aria-expanded="'+ui.vit+'"><span>Vitamine e minerali'+(n?' · '+withData+' di '+VIT.length+' con dati':'')+'</span><span class="sec-go" aria-hidden="true">▾</span></button>';
+  if(!ui.vit) return head;
+  const rows=VIT.map(v=>{
+    const r=REF_MAP.get(v[0]), ref=refFor(v[0],S.profile,c.target), k=TO_G[r.u], known=cnt.get(r)||0, val=sum.get(r)||0;
+    const pct=ref.g?val/ref.g*100:0;
+    const right=(known?fmtX(val/k):'–')+' / '+fmtX(ref.g/k)+' '+r.u;
+    const sub=!n?'':known?'dato in '+known+' su '+pl(n,'alimento','alimenti'):'nessun alimento ha questo dato';
+    return '<li class="xi"><span>'+esc(v[1])+'</span><b>'+right+'</b><div class="bar thin" style="--bar:var('+(pct>=100?'--ok':'--accent')+')"><i style="width:'+Math.min(100,pct)+'%"></i></div>'+(sub?'<small class="xs">'+sub+'</small>':'')+'</li>';
+  }).join('');
+  return head+'<ul class="xlist vit">'+rows+'</ul><p class="hint">Conto solo gli alimenti che hanno il dato: se manca, il valore è sconosciuto, non zero. Riferimenti giornalieri per adulti (NIH).</p>';
+}
 function renderNumbers(){
   const d=getDay(S.date), c=calc(S.profile,d), t=totals(d);
   const left=c.target-t.kcal;
@@ -312,9 +334,10 @@ function renderNumbers(){
       '<div class="bar thin" style="--bar:var('+col+')"><i style="width:'+Math.min(100,pct)+'%"></i></div></li>';
   };
   const group=(title,list)=>list.length?'<div class="eyebrow sec2">'+title+'</div><ul class="xlist">'+list.map(xitem).join('')+'</ul>':'';
-  const xhtml=xt.length?'<details class="xdet"'+(xOpen?' open':'')+'><summary>Altri valori di oggi</summary>'+
-    group('Fibre, zuccheri, grassi saturi e sale',xt.filter(x=>isFixed(x.n)))+group('Vitamine e minerali',xt.filter(x=>!isFixed(x.n)))+
-    '<p class="hint">Riferimenti per adulti (LARN). Fibre, vitamine e minerali sono quote da raggiungere. Zuccheri, grassi saturi, sale e sodio sono un massimo.</p></details>':'';
+  const xlist2=xt.filter(x=>isFixed(x.n)||!VIT_REFS.has(REF_MAP.get(norm(x.n))));
+  const xhtml=xlist2.length?'<details class="xdet"'+(xOpen?' open':'')+'><summary>Altri valori di oggi</summary>'+
+    group('Fibre, zuccheri, grassi saturi e sale',xt.filter(x=>isFixed(x.n)))+group('Altri valori',xt.filter(x=>!isFixed(x.n)&&!VIT_REFS.has(REF_MAP.get(norm(x.n)))))+
+    '<p class="hint">Riferimenti per adulti (NIH e LARN). Fibre, vitamine e minerali sono quote da raggiungere. Zuccheri, grassi saturi, sale e sodio sono un massimo.</p></details>':'';
   const wGoal=waterGoal(S.profile,d), wTot=waterTotal(d);
   const wrow='<div class="macro"><span class="m-name"><i style="background:var(--accent)"></i>Acqua</span>'+
     '<div class="bar" style="--bar:var(--accent)"><i style="width:'+Math.min(100,wGoal?wTot/wGoal*100:0)+'%"></i></div>'+
@@ -325,7 +348,7 @@ function renderNumbers(){
     '<div class="kcalrow"><span><b>'+fmt(t.kcal)+'</b> kcal mangiate</span><span>'+(left>=0?'ne restano <b>'+fmt(left)+'</b>':'<b>'+fmt(-left)+'</b> oltre')+'</span></div>'+
     '<div class="bar lane" style="--bar:var('+(over?'--warn':'--accent')+')"><i style="width:'+pct+'%"></i></div>'+
     '<div class="macros">'+mrow('Proteine',t.p,c.prot,'p')+mrow('Carboidrati',t.c,c.carb,'c')+mrow('Grassi',t.f,c.fat,'f')+wrow+'</div>'+
-    '<div class="form-actions quick"><button class="btn" type="button" data-sub-go="aggiungi">Aggiungi cibo</button><button class="btn alt" type="button" data-sub-go="acqua">Segna acqua</button></div>'+xhtml;
+    '<div class="form-actions quick"><button class="btn" type="button" data-sub-go="aggiungi">Aggiungi cibo</button><button class="btn alt" type="button" data-sub-go="acqua">Segna acqua</button></div>'+vitHtml(d,c)+xhtml;
   renderMini();
   renderWater();
 }
@@ -458,7 +481,7 @@ function setTheme(id){
 }
 let cmn=null;
 const UI_KEY='yourfood.ui';
-const ui=(function(){let u={recent:true,common:false};try{const r=JSON.parse(localStorage.getItem(UI_KEY)||'null');if(r&&typeof r==='object'){if(typeof r.recent==='boolean')u.recent=r.recent;if(typeof r.common==='boolean')u.common=r.common;}}catch(e){}return u;})();
+const ui=(function(){let u={recent:true,common:false,vit:false};try{const r=JSON.parse(localStorage.getItem(UI_KEY)||'null');if(r&&typeof r==='object'){if(typeof r.recent==='boolean')u.recent=r.recent;if(typeof r.common==='boolean')u.common=r.common;if(typeof r.vit==='boolean')u.vit=r.vit;}}catch(e){}return u;})();
 function saveUi(){try{localStorage.setItem(UI_KEY,JSON.stringify(ui));}catch(e){}}
 function syncToggles(){
   const q=$('#foodSearch').value.trim();
@@ -508,7 +531,8 @@ function updatePreview(){
   if(!pick||!(g>0)){el.textContent='';dt.textContent='';return;}
   const k=g/100;
   el.innerHTML='<b>'+fmt(pick.k*k)+'</b> kcal<br>P '+f1(pick.p*k)+' · C '+f1(pick.c*k)+' · G '+f1(pick.f*k);
-  dt.textContent=scaleExtras(pick,k).map(e=>e.n+' '+fmtX(e.v)+' '+e.u).join(' · ');
+  const tg=calc(S.profile,getDay(S.date)).target;
+  dt.textContent=scaleExtras(pick,k).map(e=>{const rf=refFor(e.n,S.profile,tg);const pc=rf&&rf.type==='min'&&rf.g?Math.round(e.v*(TO_G[e.u]||1)/rf.g*100):null;return e.n+' '+fmtX(e.v)+' '+e.u+(pc!==null?' ('+pc+'% al giorno)':'');}).join(' · ');
 }
 function openPick(f,keepG){
   const prevG=$('#pickG').value;
@@ -681,7 +705,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.themeApply!==undefined){if(themeSel!==themeApplied){setTheme(themeSel);toast('Tema applicato');}return;}
   if(t.dataset.themeReset!==undefined){setTheme('auto');toast('Tema originale ripristinato');return;}
   if(t.dataset.dmode!==undefined){const n=+t.dataset.dmode;S.dishX[n]=!S.dishX[n];renderDishItems();return;}
-  if(t.dataset.toggle){ui[t.dataset.toggle]=!ui[t.dataset.toggle];saveUi();renderResults();syncToggles();return;}
+  if(t.dataset.toggle){ui[t.dataset.toggle]=!ui[t.dataset.toggle];saveUi();if(t.dataset.toggle==='vit'){renderNumbers();return;}renderResults();syncToggles();return;}
   if(t.dataset.vcut!==undefined){if(cmn){cmn.cut=t.dataset.vcut;renderVariants();pickCommon(true);}return;}
   if(t.dataset.vhow!==undefined){if(cmn){cmn.how=t.dataset.vhow;renderVariants();pickCommon(true);}return;}
   if(t.dataset.adj){
