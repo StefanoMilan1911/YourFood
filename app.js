@@ -409,6 +409,53 @@ function renderResults(){
     '<button type="button" class="x" data-fdel="'+esc(f.id)+'" aria-label="Rimuovi '+esc(f.n)+' dall\'elenco">&times;</button></li>').join('')+'</ul>';
 }
 /* ---------- alimenti comuni (catalogo in foods.js) ---------- */
+
+/* ---------- temi ---------- */
+const THEME_KEY='yourfood.theme';
+const LIGHT_BASE={'--bg':'#ECF2F2','--surface':'#FFFFFF','--surface-2':'#E4EDED','--ink':'#0F2629','--ink-2':'#51696C','--line':'#CBDADB','--accent':'#0A7C85','--accent-ink':'#FFFFFF','--accent-soft':'#D2EEF0','--p':'#C0432C','--c':'#B67A05','--f':'#3A6DBF','--ok':'#26805A','--warn':'#A8700F','--bad':'#B93A2B'};
+const DARK_BASE={'--bg':'#0B1416','--surface':'#122024','--surface-2':'#192B30','--ink':'#E4F0F0','--ink-2':'#8FACAF','--line':'#243A3F','--accent':'#45C3CD','--accent-ink':'#04252A','--accent-soft':'#12373C','--p':'#F0806A','--c':'#E6B04A','--f':'#7FA8EE','--ok':'#4CC38A','--warn':'#E3A13A','--bad':'#EF6A5B'};
+const THEME_KEYS=Object.keys(LIGHT_BASE);
+const TH=(id,n,mode,v)=>({id:id,n:n,mode:mode,v:v||{}});
+const THEMES=[
+  TH('auto','Automatico (originale)','auto'),
+  TH('light','Chiaro','light'),
+  TH('dark','Scuro','dark'),
+  TH('foresta','Foresta','light',{'--bg':'#EEF3EC','--surface':'#FFFFFF','--surface-2':'#E3EBE0','--ink':'#14261A','--ink-2':'#536656','--line':'#CDD9CB','--accent':'#2E7D32','--accent-ink':'#FFFFFF','--accent-soft':'#D5EBD3'}),
+  TH('arancio','Arancio','light',{'--bg':'#F6F0EA','--surface':'#FFFFFF','--surface-2':'#EFE6DC','--ink':'#2A1A10','--ink-2':'#75604F','--line':'#DFD0C2','--accent':'#C2570C','--accent-ink':'#FFFFFF','--accent-soft':'#FBE1CC'}),
+  TH('viola','Viola','light',{'--bg':'#F1EEF6','--surface':'#FFFFFF','--surface-2':'#E8E3F0','--ink':'#1E1530','--ink-2':'#62597A','--line':'#D6CEE4','--accent':'#6D3FC0','--accent-ink':'#FFFFFF','--accent-soft':'#E4D9F7'}),
+  TH('oceano','Oceano','dark',{'--bg':'#0A1220','--surface':'#111C30','--surface-2':'#18273F','--ink':'#E2ECFA','--ink-2':'#8CA3C4','--line':'#223555','--accent':'#5AA2F5','--accent-ink':'#04152B','--accent-soft':'#15305A'}),
+  TH('carbone','Carbone','dark',{'--bg':'#111111','--surface':'#1B1B1B','--surface-2':'#252525','--ink':'#EDEDED','--ink-2':'#9A9A9A','--line':'#333333','--accent':'#8BD17C','--accent-ink':'#0C1F08','--accent-soft':'#1F3A1B'}),
+  TH('tramonto','Tramonto','dark',{'--bg':'#1A0F14','--surface':'#26161D','--surface-2':'#331E27','--ink':'#F6E8EC','--ink-2':'#BC98A3','--line':'#4A2C38','--accent':'#F28B6B','--accent-ink':'#2B0E05','--accent-soft':'#4A2418'})
+];
+function themeById(id){return THEMES.find(t=>t.id===id)||THEMES[0];}
+function themeVars(t){
+  const dark=t.mode==='dark'||(t.mode==='auto'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);
+  return Object.assign({},dark?DARK_BASE:LIGHT_BASE,t.v);
+}
+function cssOf(vars){return Object.keys(vars).map(k=>k+':'+vars[k]).join(';');}
+function applyTheme(id){
+  const root=document.documentElement, t=themeById(id);
+  THEME_KEYS.forEach(k=>root.style.removeProperty(k));
+  if(t.mode==='auto') root.removeAttribute('data-theme'); else root.setAttribute('data-theme',t.mode);
+  Object.keys(t.v).forEach(k=>root.style.setProperty(k,t.v[k]));
+}
+let themeApplied=(function(){let id='auto';try{id=localStorage.getItem(THEME_KEY)||'auto';}catch(e){}return themeById(id).id;})();
+let themeSel=themeApplied;
+applyTheme(themeApplied);
+function renderThemes(){
+  $('#themeGrid').innerHTML=THEMES.map(t=>{
+    const v=themeVars(t);
+    return '<button type="button" class="theme-tile" data-theme-pick="'+t.id+'" aria-pressed="'+(t.id===themeSel)+'" style="'+cssOf(v)+'"><span class="tt-dots"><i style="background:var(--bg)"></i><i style="background:var(--surface-2)"></i><i style="background:var(--accent)"></i></span><b>'+esc(t.n)+'</b>'+(t.id===themeApplied?'<small>In uso</small>':'')+'</button>';
+  }).join('');
+  const t=themeById(themeSel), v=themeVars(t);
+  $('#themePreview').innerHTML='<div class="eyebrow sec">Anteprima: '+esc(t.n)+'</div><div class="tmock" style="'+cssOf(v)+'"><div class="tm-top"><b>YourFood</b><span>Oggi</span></div><div class="tm-card"><div class="tm-k"><b>1.850</b> / 2.600 kcal</div><div class="tm-bar"><i></i></div><div class="tm-mm"><span style="color:var(--p)">Proteine 120</span><span style="color:var(--c)">Carbo 210</span><span style="color:var(--f)">Grassi 55</span></div><div class="tm-row"><span class="tm-chip on">Pranzo</span><span class="tm-chip">Cena</span></div><div class="tm-btn">Aggiungi a Pranzo</div></div></div>';
+  const b=$('#themeApply'); b.disabled=themeSel===themeApplied; b.textContent=themeSel===themeApplied?'Tema in uso':'Applica questo tema';
+}
+function setTheme(id){
+  themeApplied=themeSel=id; applyTheme(id);
+  try{if(id==='auto') localStorage.removeItem(THEME_KEY); else localStorage.setItem(THEME_KEY,id);}catch(e){}
+  renderThemes();
+}
 let cmn=null;
 const UI_KEY='yourfood.ui';
 const ui=(function(){let u={recent:true,common:false};try{const r=JSON.parse(localStorage.getItem(UI_KEY)||'null');if(r&&typeof r==='object'){if(typeof r.recent==='boolean')u.recent=r.recent;if(typeof r.common==='boolean')u.common=r.common;}}catch(e){}return u;})();
@@ -485,13 +532,13 @@ function whenLabel(meal){
   return 'Si aggiunge a '+(m?m[1]:'')+' · '+day;
 }
 function syncSheet(){
-  const open=!$('#foodPick').hidden||!$('#dishPick').hidden;
+  const open=!$('#foodPick').hidden||!$('#dishPick').hidden||!$('#newFood').hidden;
   $('#sheetBack').hidden=!open; document.body.classList.toggle('has-sheet',open);
 }
 let toastTimer=null;
-function toast(text){
+function toast(text,ms){
   const t=$('#toast'); t.textContent=text; t.hidden=false;
-  clearTimeout(toastTimer); toastTimer=setTimeout(()=>{t.hidden=true;},2200);
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>{t.hidden=true;},ms||2200);
 }
 let msgTimer=null;
 function flash(id,text,ms){
@@ -603,7 +650,7 @@ function showTab(name){
   if(name==='obiettivi'){const cur=['oggi','peso'].find(t=>!$('#tab-'+t).hidden);if(cur) prevTab=cur;}
   ['oggi','obiettivi','peso'].forEach(t=>{$('#tab-'+t).hidden=(t!==name);});
   $$('nav.tabs [data-tab]').forEach(b=>{if(b.dataset.tab===name) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current');});
-  if(name==='obiettivi'){syncProfileForm();renderWaterTable();}
+  if(name==='obiettivi'){syncProfileForm();renderWaterTable();themeSel=themeApplied;renderThemes();}
   if(name==='peso'){renderWeight();}
   showSub(name,S.sub[name]);
 }
@@ -630,6 +677,9 @@ document.addEventListener('click',e=>{
   if(t.dataset.act){setDayAct(S.date,t.dataset.act);renderDayCard();renderNumbers();renderWaterTable();return;}
   if(t.dataset.fset){const d=editDay(S.date),v=t.dataset.fv;d[t.dataset.fset]=/^\d+$/.test(v)?+v:v;queueSave('d-'+S.date);renderDayCard();renderNumbers();return;}
   if(t.dataset.pk){const v=t.dataset.pv;S.profile[t.dataset.pk]=/^[\d.]+$/.test(v)?parseFloat(v):v;syncProfileForm();onProfileChanged();return;}
+  if(t.dataset.themePick){themeSel=t.dataset.themePick;renderThemes();return;}
+  if(t.dataset.themeApply!==undefined){if(themeSel!==themeApplied){setTheme(themeSel);toast('Tema applicato');}return;}
+  if(t.dataset.themeReset!==undefined){setTheme('auto');toast('Tema originale ripristinato');return;}
   if(t.dataset.dmode!==undefined){const n=+t.dataset.dmode;S.dishX[n]=!S.dishX[n];renderDishItems();return;}
   if(t.dataset.toggle){ui[t.dataset.toggle]=!ui[t.dataset.toggle];saveUi();renderResults();syncToggles();return;}
   if(t.dataset.vcut!==undefined){if(cmn){cmn.cut=t.dataset.vcut;renderVariants();pickCommon(true);}return;}
@@ -731,6 +781,8 @@ function unitLabels(un){
   $('#cPer').textContent="Valori ogni 100 "+un+", dall'etichetta";
 }
 $('#cUn').addEventListener('change',()=>unitLabels($('#cUn').value));
+function openNew(){$('#newFood').hidden=false;syncSheet();}
+function closeNew(){$('#newFood').hidden=true;if(S.editId) resetForm();syncSheet();}
 function resetForm(){
   S.editId=null;
   $('#cUn').value='g'; unitLabels('g');
@@ -743,7 +795,7 @@ function resetForm(){
 function startEdit(food){
   resetForm();
   S.editId=food.id;
-  $('#newFood').open=true;
+  openNew();
   $('#newFoodTitle').textContent='Modifica alimento';
   $('#cAdd').textContent='Salva modifiche';
   $('#cCancelEdit').hidden=false;
@@ -754,7 +806,6 @@ function startEdit(food){
     const fx=FIXED_X.find(a=>norm(a[0])===norm(e.n)&&e.u==='g');
     if(fx) $(fx[1]).value=e.v; else addExtraRow(e.n,e.v,e.u);
   });
-  $('#newFood').scrollIntoView({block:'start'});
 }
 function readExtras(){
   const map=new Map();
@@ -764,7 +815,9 @@ function readExtras(){
   return Array.from(map.values());
 }
 $('#cAddRow').addEventListener('click',()=>{const r=addExtraRow('','','mg');r.querySelector('[data-xn]').focus();});
-$('#cCancelEdit').addEventListener('click',resetForm);
+$('#cCancelEdit').addEventListener('click',()=>{resetForm();closeNew();});
+$('#newFoodBtn').addEventListener('click',()=>{resetForm();openNew();});
+$('#newFoodClose').addEventListener('click',closeNew);
 $('#pickEdit').addEventListener('click',()=>{if(pick){const f=pick;closePick();startEdit(f);}});
 $('#cExtra').addEventListener('change',e=>{
   const el=e.target;
@@ -776,24 +829,24 @@ $('#cAdd').addEventListener('click',()=>{
   const p=num('#cP'),c=num('#cC'),f=num('#cF');
   let k=num('#cK');
   const kGiven=k>0;
-  if(!name){flash('#addMsg','Scrivi il nome dell\'alimento.');return;}
+  if(!name){toast('Scrivi il nome dell\'alimento.');return;}
   if(!kGiven) k=4*p+4*c+9*f;
-  if(!(k>0)){flash('#addMsg','Inserisci almeno le calorie o i macro.');return;}
+  if(!(k>0)){toast('Inserisci almeno le calorie o i macro.');return;}
   const key=norm(name);
   let food=S.editId?foodById(S.editId):S.foods.find(x=>norm(x.n)===key);
   const clash=S.foods.find(x=>norm(x.n)===key&&(!food||x.id!==food.id));
-  if(clash){flash('#addMsg','Esiste già un alimento con questo nome.');return;}
+  if(clash){toast('Esiste già un alimento con questo nome.');return;}
   if(!food){food={id:uid()};S.foods.push(food);}
   const est=4*p+4*c+9*f;
   const warn=kGiven&&Math.abs(k-est)>Math.max(30,0.2*k)?' Controlla i valori: le calorie non tornano con proteine, carboidrati e grassi (sarebbero circa '+fmt(est)+').':'';
   Object.assign(food,{n:name,un:$('#cUn').value==='ml'?'ml':'g',list:canonList($('#cList').value),k:r1(k),p:r1(p),c:r1(c),f:r1(f),g:num('#cG')||100,u:Date.now(),x:readExtras()});
   queueSave('foods');
-  resetForm();
+  resetForm(); closeNew();
   S.listFilter='';
   $('#foodSearch').value='';
   renderResults();
   openPick(food);
-  flash('#addMsg','Salvato nei tuoi alimenti.'+warn,warn?9000:2500);
+  toast('Salvato nei tuoi alimenti.'+warn,warn?9000:2500);
 });
 $('#weightForm').addEventListener('submit',e=>{
   e.preventDefault();
@@ -1004,9 +1057,9 @@ $('#dishDel').addEventListener('click',()=>{
   closeDish(); queueSave('dishes'); renderDishes();
   toast('Piatto eliminato.');
 });
-$('#sheetBack').addEventListener('click',()=>{if(!$('#foodPick').hidden) closePick(); if(!$('#dishPick').hidden) closeDish();});
+$('#sheetBack').addEventListener('click',()=>{if(!$('#foodPick').hidden) closePick(); if(!$('#dishPick').hidden) closeDish(); if(!$('#newFood').hidden) closeNew();});
 document.addEventListener('keydown',e=>{
-  if(e.key==='Escape'){if(!$('#foodPick').hidden) closePick(); if(!$('#dishPick').hidden) closeDish();}
+  if(e.key==='Escape'){if(!$('#foodPick').hidden) closePick(); if(!$('#dishPick').hidden) closeDish(); if(!$('#newFood').hidden) closeNew();}
   if(e.key==='Enter'&&e.target.matches&&e.target.matches('[data-dname]')){e.preventDefault();if(S.dishFor) doSaveDish(S.dishFor);}
 });
 

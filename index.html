@@ -89,8 +89,9 @@
           <div class="pick-actions"><button class="link" type="button" id="pickEdit">Modifica</button></div>
         </div>
         <p class="msg" id="addMsg" role="status"></p>
-        <details class="custom" id="newFood">
-          <summary id="newFoodTitle">Nuovo alimento</summary>
+        <button class="btn alt" type="button" id="newFoodBtn" style="margin-top:14px">+ Nuovo alimento</button>
+        <div class="pick sheet" id="newFood" role="dialog" aria-modal="true" aria-labelledby="newFoodTitle" hidden>
+          <div class="pick-head"><strong id="newFoodTitle">Nuovo alimento</strong><button class="sheet-x" type="button" id="newFoodClose" aria-label="Chiudi">&times;</button></div>
           <div class="grid2">
             <label class="field"><span>Nome</span><input id="cName" type="text" maxlength="60"></label>
             <label class="field"><span>Lista (facoltativa)</span><input id="cList" type="text" maxlength="30" list="dlLists" placeholder="Es. Proteine"></label>
@@ -121,7 +122,7 @@
             <button class="btn" type="button" id="cAdd">Salva nei miei alimenti</button>
             <button class="link" type="button" id="cCancelEdit" hidden>Annulla modifica</button>
           </div>
-        </details>
+        </div>
         <datalist id="dlLists"></datalist>
         <datalist id="dlNutrients">
           <option value="Vitamina A"><option value="Vitamina B1"><option value="Vitamina B2"><option value="Vitamina B3 (niacina)"><option value="Vitamina B6"><option value="Vitamina B9"><option value="Vitamina B12"><option value="Vitamina C"><option value="Vitamina D"><option value="Vitamina E"><option value="Vitamina K"><option value="Calcio"><option value="Ferro"><option value="Magnesio"><option value="Potassio"><option value="Sodio"><option value="Fosforo"><option value="Zinco"><option value="Selenio"><option value="Iodio">
@@ -190,6 +191,7 @@
         <button type="button" class="chip" data-sub="dati" aria-pressed="true">I tuoi dati</button>
         <button type="button" class="chip" data-sub="acqua" aria-pressed="false">Acqua</button>
         <button type="button" class="chip" data-sub="backup" aria-pressed="false">Backup</button>
+        <button type="button" class="chip" data-sub="impostazioni" aria-pressed="false">Impostazioni</button>
       </div>
 
       <div class="card" data-sec="dati">
@@ -236,6 +238,18 @@
         <div class="grid2" id="waterSet">
           <label class="field"><span>Bicchiere (ml)</span><input id="pGlass" type="number" inputmode="numeric" min="50" max="1000" step="10" data-p="glassMl"></label>
           <label class="field"><span>Borraccia (ml)</span><input id="pBottle" type="number" inputmode="numeric" min="100" max="3000" step="50" data-p="bottleMl"></label>
+        </div>
+      </div>
+
+      <div class="card" data-sec="impostazioni" hidden>
+        <h2 class="h">Impostazioni</h2>
+        <div class="eyebrow sec">Tema dell'app</div>
+        <p class="hint" style="margin-top:0">Tocca un tema per vedere l'anteprima. Cambia solo quando premi "Applica".</p>
+        <div class="theme-grid" id="themeGrid"></div>
+        <div id="themePreview" aria-live="polite"></div>
+        <div class="form-actions">
+          <button class="btn" type="button" id="themeApply" data-theme-apply>Applica questo tema</button>
+          <button class="btn alt" type="button" data-theme-reset>Torna al tema originale</button>
         </div>
       </div>
 
