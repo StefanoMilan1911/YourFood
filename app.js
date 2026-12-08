@@ -41,7 +41,7 @@ const DEFAULT_PROFILE={sex:'M',age:18,height:175,weight:70,neat:1.3,surplus:10,p
 const TODAY=iso(new Date());
 function defaultMeal(){const h=new Date().getHours();return h<10?'colazione':h<15?'pranzo':h<18?'spuntino':'cena';}
 const S={profile:clone(DEFAULT_PROFILE),days:{},weights:[],foods:[],dishes:[],listFilter:'',editId:null,date:TODAY,meal:defaultMeal(),wUnit:'glass',
-  sub:{oggi:'riepilogo',obiettivi:'dati',peso:'registra'},dishFor:null,dishSel:null,dishConfirm:false,dishOff:new Set(),dishQ:[],cat:''};
+  sub:{oggi:'riepilogo',obiettivi:'dati',peso:'registra'},dishFor:null,dishSel:null,dishConfirm:false,dishOff:new Set(),dishQ:[],dishX:[],cat:''};
 const pl=(n,a,b)=>n+' '+(n===1?a:b);
 const wd=date=>(parse(date).getDay()+6)%7;
 
@@ -594,7 +594,9 @@ function showSub(tab,name){
   if(tab==='oggi') $('#miniNumbers').hidden=(name==='riepilogo');
   window.scrollTo(0,0);
 }
+let prevTab='oggi';
 function showTab(name){
+  if(name==='obiettivi'){const cur=['oggi','peso'].find(t=>!$('#tab-'+t).hidden);if(cur) prevTab=cur;}
   ['oggi','obiettivi','peso'].forEach(t=>{$('#tab-'+t).hidden=(t!==name);});
   $$('nav.tabs [data-tab]').forEach(b=>{if(b.dataset.tab===name) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current');});
   if(name==='obiettivi'){syncProfileForm();renderWaterTable();}
@@ -615,6 +617,7 @@ function onProfileChanged(){
 document.addEventListener('click',e=>{
   const t=e.target.closest('button');
   if(!t) return;
+  if(t.dataset.back!==undefined){showTab(prevTab);return;}
   if(t.dataset.tab){showTab(t.dataset.tab);return;}
   if(t.dataset.goto){showTab(t.dataset.goto);showSub(t.dataset.goto,'dati');return;}
   if(t.dataset.sub){const sec=t.closest('section');if(sec) showSub(sec.id.replace('tab-',''),t.dataset.sub);return;}
@@ -623,6 +626,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.act){setDayAct(S.date,t.dataset.act);renderDayCard();renderNumbers();renderWaterTable();return;}
   if(t.dataset.fset){const d=editDay(S.date),v=t.dataset.fv;d[t.dataset.fset]=/^\d+$/.test(v)?+v:v;queueSave('d-'+S.date);renderDayCard();renderNumbers();return;}
   if(t.dataset.pk){const v=t.dataset.pv;S.profile[t.dataset.pk]=/^[\d.]+$/.test(v)?parseFloat(v):v;syncProfileForm();onProfileChanged();return;}
+  if(t.dataset.dmode!==undefined){const n=+t.dataset.dmode;S.dishX[n]=!S.dishX[n];renderDishItems();return;}
   if(t.dataset.toggle){ui[t.dataset.toggle]=!ui[t.dataset.toggle];saveUi();renderResults();syncToggles();return;}
   if(t.dataset.vcut!==undefined){if(cmn){cmn.cut=t.dataset.vcut;renderVariants();pickCommon(true);}return;}
   if(t.dataset.vhow!==undefined){if(cmn){cmn.how=t.dataset.vhow;renderVariants();pickCommon(true);}return;}
@@ -674,7 +678,6 @@ $('#dayCard').addEventListener('input',e=>{
   renderNumbers();
 });
 $('#profileForm').addEventListener('input',handleProfileInput);
-$('#trainDefaults').addEventListener('input',handleProfileInput);
 $('#waterSet').addEventListener('input',handleProfileInput);
 function handleProfileInput(e){
   const el=e.target, k=el.dataset.p;
@@ -883,6 +886,7 @@ function renderDishes(){
     return '<li class="resrow"><button type="button" class="res" data-dish="'+esc(d.id)+'"><span class="res-name">'+esc(d.n)+'</span><span class="res-sub">'+pl(d.items.length,'alimento','alimenti')+' · P '+f1(t.p)+' · C '+f1(t.c)+' · G '+f1(t.f)+'</span><span class="res-kcal">'+fmt(t.kcal)+'<small> kcal</small></span></button></li>';
   }).join('')+'</ul>';
 }
+function r2d(v){return String(Math.round(v*100)/100);}
 function scaleItem(i,f){return {name:i.name,g:r1(i.g*f),un:i.un,kcal:r1(i.kcal*f),p:r1(i.p*f),c:r1(i.c*f),f:r1(i.f*f),x:scaleX(i.x,f)};}
 function dishFactors(){
   const d=dishById(S.dishSel); if(!d) return [];
@@ -890,7 +894,7 @@ function dishFactors(){
 }
 function openDish(id){
   const d=dishById(id); if(!d) return;
-  S.dishSel=id; S.dishConfirm=false; S.dishOff=new Set(); S.dishQ=d.items.map(i=>i.g||0);
+  S.dishSel=id; S.dishConfirm=false; S.dishOff=new Set(); S.dishQ=d.items.map(i=>i.g||0); S.dishX=d.items.map(()=>false);
   $('#dishPick').hidden=false;
   $('#dishName').value=d.n;
   $('#dishMult').value='1';
@@ -904,7 +908,8 @@ function renderDishItems(){
   const fs=dishFactors();
   $('#dishItems').innerHTML=d.items.map((i,n)=>{
     const off=S.dishOff.has(n), k=Math.round(i.kcal*fs[n]);
-    const qty=i.g>0?'<label class="dq"><input type="number" inputmode="decimal" min="1" step="1" value="'+S.dishQ[n]+'" data-dq="'+n+'" aria-label="Quantità di '+esc(i.name)+'"'+(off?' disabled':'')+'><span>'+esc(i.un||'g')+'</span></label>':'';
+    const x=!!S.dishX[n];
+    const qty=i.g>0?'<div class="dq"><input type="number" inputmode="decimal" min="'+(x?'0.25':'1')+'" step="'+(x?'0.5':'1')+'" value="'+(x?r2d(S.dishQ[n]/i.g):S.dishQ[n])+'" data-dq="'+n+'" aria-label="Quantità di '+esc(i.name)+'"'+(off?' disabled':'')+'><button type="button" class="dmode" data-dmode="'+n+'" aria-label="Cambia tra '+(x?'volte':'quantità')+'"'+(off?' disabled':'')+'>'+(x?'volte':esc(i.un||'g'))+' ⇄</button></div>':'';
     return '<li class="row dish-row'+(off?' off':'')+'"><div class="row-main"><span class="row-name">'+esc(i.name)+'</span><span class="row-sub" data-dk="'+n+'">'+(off?'Tolto da questa volta':fmt(k)+' kcal')+'</span></div>'+qty+
       '<button type="button" class="x" data-ditem="'+n+'" aria-label="'+(off?'Rimetti ':'Togli ')+esc(i.name)+'">'+(off?'+':'&times;')+'</button></li>';}).join('');
 }
@@ -942,12 +947,12 @@ function doSaveDish(meal){
 }
 $('#dishMult').addEventListener('input',()=>{
   const d=dishById(S.dishSel), m=parseNum($('#dishMult').value);
-  if(d&&m>0){S.dishQ=d.items.map(i=>i.g>0?r1(i.g*m):0);d.items.forEach((i,n)=>{const e=$('[data-dq="'+n+'"]');if(e) e.value=S.dishQ[n];});}
+  if(d&&m>0){S.dishQ=d.items.map(i=>i.g>0?r1(i.g*m):0);d.items.forEach((i,n)=>{const e=$('[data-dq="'+n+'"]');if(e) e.value=S.dishX[n]?r2d(m):S.dishQ[n];});}
   updateDishPreview();
 });
 $('#dishItems').addEventListener('input',e=>{
   const t=e.target; if(t.dataset.dq===undefined) return;
-  const v=parseNum(t.value); S.dishQ[+t.dataset.dq]=v>0?v:0;
+  const n=+t.dataset.dq, it=dishById(S.dishSel).items[n], v=parseNum(t.value); S.dishQ[n]=v>0?(S.dishX[n]?r1(v*it.g):v):0;
   updateDishPreview();
 });
 $('#dishClose').addEventListener('click',closeDish);
