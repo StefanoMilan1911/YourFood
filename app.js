@@ -550,13 +550,21 @@ function renderVariants(){
   $('#varHow').innerHTML=chips(hows,cmn.how,'vhow','Così com\'è'); $('#varHowField').hidden=hows.length<2;
   $('#varBox').hidden=false;
 }
+function weighKind(f,v){
+  const n=f.n, cut=v.cut||'', how=v.how||'';
+  if(/\(secc|da crudo/i.test(n)) return 'dry';
+  if(/^(Riso|Pasta)/.test(n)||/^Fiocchi d/.test(n)){ if(/crudo/.test(how)) return 'dry'; if(/bollit|cott/.test(how)) return 'cooked'; }
+  if(/^(Ceci|Lenticchie|Fagioli)/.test(n)){ if(/secch/.test(cut)) return 'dry'; if(/^cott/.test(cut)) return 'cooked'; }
+  return '';
+}
+const WARN={dry:'Attenzione: pesa PRIMA di cuocere (peso da secco).',cooked:'Attenzione: pesa DOPO la cottura (peso da cotto).'};
 function pickCommon(keep){
   const f=cmn.f, v=f.v.find(x=>x.cut===cmn.cut&&x.how===cmn.how)||f.v[0];
   const name=[f.n,v.cut,v.how].filter(Boolean).join(', ');
   const note=(v.est?'Valore stimato: controllalo su una tabella o sull\'etichetta. ':'')+(v.pt?'Quantità di partenza: porzione tipica, cambiala con il peso reale. ':'')+f.tip;
   const g=v.g||100, edited=!!keep&&cmn.defG!==null&&parseFloat($('#pickG').value)!==cmn.defG;
   cmn.defG=g;
-  openPick({id:'cmn:'+f.id+':'+v.cut+':'+v.how,n:name,k:v.k,p:v.p,c:v.c,f:v.f,g:g,u:0,un:f.un,list:'',x:(v.fib?[{n:'Fibre',v:v.fib,u:'g'}]:[]).concat(v.x||[]),note:note.trim(),common:true},edited);
+  openPick({id:'cmn:'+f.id+':'+v.cut+':'+v.how,n:name,k:v.k,p:v.p,c:v.c,f:v.f,g:g,u:0,un:f.un,list:'',x:(v.fib?[{n:'Fibre',v:v.fib,u:'g'}]:[]).concat(v.x||[]),note:note.trim(),warn:WARN[weighKind(f,v)]||'',common:true},edited);
 }
 function updatePreview(){
   const g=parseFloat($('#pickG').value), el=$('#pickPreview'), dt=$('#pickDetail');
@@ -573,6 +581,8 @@ function openPick(f,keepG){
   $('#foodPick').hidden=false;
   $('#pickName').textContent=f.n;
   $('#pickNote').textContent=f.note||'';
+  const w=$('#pickWarn'); w.textContent=f.warn||''; w.hidden=!f.warn;
+  if(f.warn) $('#pickNote').textContent='';
   $('#pickGLabel').textContent='Quantità ('+(f.un||'g')+')';
   $('#pickG').value=(keepG&&prevG)?prevG:(f.g||100);
   const small=(f.g||100)<=60, ch=small?[-10,-5,5,10]:[-50,-10,10,50];
