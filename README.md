@@ -7,14 +7,6 @@ App personale per tracciare cibo, acqua, peso e allenamento. Sito statico (HTML/
 - `app-android/`: progetto Flutter (WebView che apre il sito). Si ricompila solo se cambia il codice Dart.
 - `docs/`: formule, fonti e verifiche dei valori nutrizionali (USDA, tabelle NIH/LARN).
 
-## Aggiornare il sito
-```
-git add .
-git commit -m "descrizione"
-git push
-```
-L'app Android carica il sito da GitHub Pages: dopo il push basta riaprirla.
-
 ## Dati
 Salvati solo sul dispositivo (localStorage e copia nativa). Nessun dato personale è nel repository.
 
