@@ -280,3 +280,9 @@ button.brand{background:none;border:0;padding:6px 8px 6px 0;color:inherit;font:i
 .btn[hidden],.link[hidden]{display:none}
 
 button,a,input,select,label{touch-action:manipulation}
+
+.more{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+.more>summary{cursor:pointer;font-weight:600;color:var(--accent);padding:10px 0;list-style:none}
+.more>summary::-webkit-details-marker{display:none}
+.more>summary::before{content:"▸ "}
+.more[open]>summary::before{content:"▾ "}

@@ -96,32 +96,35 @@
         <button class="btn alt" type="button" id="newFoodBtn" style="margin-top:14px">+ Nuovo alimento</button>
         <div class="pick sheet" id="newFood" role="dialog" aria-modal="true" aria-labelledby="newFoodTitle" hidden>
           <div class="pick-head"><strong id="newFoodTitle">Nuovo alimento</strong><button class="sheet-x" type="button" id="newFoodClose" aria-label="Chiudi">&times;</button></div>
-          <div class="grid2">
-            <label class="field"><span>Nome</span><input id="cName" type="text" maxlength="60"></label>
-            <label class="field"><span>Lista (facoltativa)</span><input id="cList" type="text" maxlength="30" list="dlLists" placeholder="Es. Proteine"></label>
-            <label class="field"><span>Si misura in</span>
-              <select id="cUn">
-                <option value="g">Grammi (solido)</option>
-                <option value="ml">Millilitri (liquido)</option>
-              </select>
-            </label>
-            <label class="field"><span id="cGLabel">Porzione abituale (g)</span><input id="cG" type="number" inputmode="decimal" min="1" step="any" placeholder="100"></label>
-          </div>
+          <label class="field"><span>Nome</span><input id="cName" type="text" maxlength="60" autocomplete="off"></label>
           <div class="eyebrow sec" id="cPer">Valori ogni 100 g, dall'etichetta</div>
           <div class="grid2">
             <label class="field"><span>Calorie (kcal)</span><input id="cK" type="number" inputmode="decimal" min="0" step="any"></label>
             <label class="field"><span>Proteine (g)</span><input id="cP" type="number" inputmode="decimal" min="0" step="any"></label>
             <label class="field"><span>Carboidrati (g)</span><input id="cC" type="number" inputmode="decimal" min="0" step="any"></label>
             <label class="field"><span>Grassi (g)</span><input id="cF" type="number" inputmode="decimal" min="0" step="any"></label>
-            <label class="field"><span>Fibre (g)</span><input id="cFib" type="number" inputmode="decimal" min="0" step="any"></label>
-            <label class="field"><span>Di cui zuccheri (g)</span><input id="cSug" type="number" inputmode="decimal" min="0" step="any"></label>
-            <label class="field"><span>Di cui grassi saturi (g)</span><input id="cSat" type="number" inputmode="decimal" min="0" step="any"></label>
-            <label class="field"><span>Sale (g)</span><input id="cSalt" type="number" inputmode="decimal" min="0" step="any"></label>
           </div>
-          <div class="eyebrow sec">Vitamine e minerali, facoltativi</div>
-          <div id="cExtra"></div>
-          <button class="link" type="button" id="cAddRow">+ Aggiungi vitamina o minerale</button>
-          <p class="hint">Scrivi i valori come sull'etichetta, ogni 100 g o ogni 100 ml. L'app li adatta alla quantità che mangi. Se lasci vuote le calorie le ricavo dai macro. Se scrivi un nome già salvato, lo aggiorni.</p>
+          <p class="hint">Calorie vuote: le ricavo dai macro.</p>
+          <details class="more" id="cMore">
+            <summary>Altri dettagli (facoltativi)</summary>
+            <div class="grid2">
+              <label class="field"><span>Si misura in</span>
+                <select id="cUn">
+                  <option value="g">Grammi (solido)</option>
+                  <option value="ml">Millilitri (liquido)</option>
+                </select>
+              </label>
+              <label class="field"><span id="cGLabel">Porzione abituale (g)</span><input id="cG" type="number" inputmode="decimal" min="1" step="any" placeholder="100"></label>
+              <label class="field"><span>Lista</span><input id="cList" type="text" maxlength="30" list="dlLists" placeholder="Es. Proteine"></label>
+              <label class="field"><span>Fibre (g)</span><input id="cFib" type="number" inputmode="decimal" min="0" step="any"></label>
+              <label class="field"><span>Di cui zuccheri (g)</span><input id="cSug" type="number" inputmode="decimal" min="0" step="any"></label>
+              <label class="field"><span>Di cui grassi saturi (g)</span><input id="cSat" type="number" inputmode="decimal" min="0" step="any"></label>
+              <label class="field"><span>Sale (g)</span><input id="cSalt" type="number" inputmode="decimal" min="0" step="any"></label>
+            </div>
+            <div class="eyebrow sec">Vitamine e minerali</div>
+            <div id="cExtra"></div>
+            <button class="link" type="button" id="cAddRow">+ Aggiungi vitamina o minerale</button>
+          </details>
           <div class="form-actions">
             <button class="btn" type="button" id="cAdd">Salva nei miei alimenti</button>
             <button class="link" type="button" id="cCancelEdit" hidden>Annulla modifica</button>
