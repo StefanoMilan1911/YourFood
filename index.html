@@ -72,8 +72,17 @@
           <div class="pick-warn" id="pickWarn" hidden></div>
           <div class="muted" id="pickNote"></div>
           <div class="pick-row">
-            <label class="field"><span id="pickGLabel">Quantità (g)</span><input id="pickG" type="number" inputmode="decimal" min="1" step="1"></label>
-            <div class="preview" id="pickPreview"></div>
+            <label class="field"><span id="pickGLabel">Una porzione (g)</span><input id="pickG" type="number" inputmode="decimal" min="1" step="1"></label>
+            <div class="field"><span>Quante volte</span>
+              <div class="qty"><button type="button" class="chip" data-adj="pickN" data-d="-s" aria-label="Meno">&minus;</button><input id="pickN" type="number" inputmode="decimal" min="0.5" step="1" value="1"><button type="button" class="chip" data-adj="pickN" data-d="s" aria-label="Di più">+</button></div>
+            </div>
+          </div>
+          <div class="preview pick-total" id="pickPreview"></div>
+          <div class="sugarbox" id="sugarBox" hidden>
+            <span class="lbl">Zucchero</span>
+            <div class="chips" id="sugarU"></div>
+            <div class="chips" id="sugarN"></div>
+            <div class="muted" id="sugarInfo"></div>
           </div>
           <button class="btn" type="button" id="pickAdd">Aggiungi</button>
           <div class="pick-actions"><button class="link" type="button" id="pickEdit">Modifica</button></div>
@@ -83,24 +92,27 @@
         <div class="pick sheet" id="newFood" role="dialog" aria-modal="true" aria-labelledby="newFoodTitle" hidden>
           <div class="pick-head"><strong id="newFoodTitle">Nuovo alimento</strong><button class="sheet-x" type="button" id="newFoodClose" aria-label="Chiudi">&times;</button></div>
           <label class="field"><span>Nome</span><input id="cName" type="text" maxlength="60" autocomplete="off"></label>
-          <div class="eyebrow sec" id="cPer">Valori ogni 100 g, dall'etichetta</div>
+          <div class="grid2">
+            <label class="field"><span>Tipo</span>
+              <select id="cUn">
+                <option value="g">Cibo (grammi)</option>
+                <option value="ml">Bevanda (millilitri)</option>
+              </select>
+            </label>
+            <label class="field"><span id="cGLabel">Una porzione (g)</span><input id="cG" type="number" inputmode="decimal" min="1" step="any" placeholder="100"></label>
+          </div>
+          <label class="field"><span id="cRefLabel">Valori riferiti a (g)</span><input id="cRef" type="number" inputmode="decimal" min="1" step="any" placeholder="100"></label>
+          <div class="eyebrow sec" id="cPer">Valori dall'etichetta</div>
           <div class="grid2">
             <label class="field"><span>Calorie (kcal)</span><input id="cK" type="number" inputmode="decimal" min="0" step="any"></label>
             <label class="field"><span>Proteine (g)</span><input id="cP" type="number" inputmode="decimal" min="0" step="any"></label>
             <label class="field"><span>Carboidrati (g)</span><input id="cC" type="number" inputmode="decimal" min="0" step="any"></label>
             <label class="field"><span>Grassi (g)</span><input id="cF" type="number" inputmode="decimal" min="0" step="any"></label>
           </div>
-          <p class="hint">Calorie vuote: le ricavo dai macro.</p>
+          <p class="hint">Calorie vuote: le ricavo dai macro. Se l'etichetta è per porzione, scrivi il peso della porzione in "Valori riferiti a".</p>
           <details class="more" id="cMore">
             <summary>Altri dettagli (facoltativi)</summary>
             <div class="grid2">
-              <label class="field"><span>Si misura in</span>
-                <select id="cUn">
-                  <option value="g">Grammi (solido)</option>
-                  <option value="ml">Millilitri (liquido)</option>
-                </select>
-              </label>
-              <label class="field"><span id="cGLabel">Porzione abituale (g)</span><input id="cG" type="number" inputmode="decimal" min="1" step="any" placeholder="100"></label>
               <label class="field"><span>Lista</span><input id="cList" type="text" maxlength="30" list="dlLists" placeholder="Es. Proteine"></label>
               <label class="field"><span>Fibre (g)</span><input id="cFib" type="number" inputmode="decimal" min="0" step="any"></label>
               <label class="field"><span>Di cui zuccheri (g)</span><input id="cSug" type="number" inputmode="decimal" min="0" step="any"></label>
@@ -243,6 +255,13 @@
 
       <div class="card" data-sec="impostazioni" hidden>
         <h2 class="h">Impostazioni</h2>
+        <div class="eyebrow sec">Zucchero nelle bevande</div>
+        <p class="hint" style="margin-top:0">Lo chiedo quando scegli una bevanda leggera (caffè, tè, latte). Resta salvato finché non lo cambi.</p>
+        <label class="field"><span>Che zucchero usi</span><select id="sgSrc"></select></label>
+        <div class="grid2">
+          <label class="field"><span>Un cucchiaino (g)</span><input id="sgTsp" type="number" inputmode="decimal" min="1" step="any"></label>
+          <label class="field"><span>Un cucchiaio (g)</span><input id="sgTbsp" type="number" inputmode="decimal" min="1" step="any"></label>
+        </div>
         <div class="eyebrow sec">Tema dell'app</div>
         <p class="hint" style="margin-top:0">Tocca un tema per vedere l'anteprima. Cambia solo quando premi "Applica".</p>
         <div class="theme-grid" id="themeGrid"></div>

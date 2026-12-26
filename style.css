@@ -286,3 +286,11 @@ button,a,input,select,label{touch-action:manipulation}
 .more>summary::-webkit-details-marker{display:none}
 .more>summary::before{content:"▸ "}
 .more[open]>summary::before{content:"▾ "}
+
+.qty{display:flex;align-items:center;gap:6px}
+.qty input{width:100%;min-width:0;text-align:center}
+.qty .chip{flex:0 0 44px;min-height:44px;padding:0;font-size:20px}
+.pick-total{padding:8px 0 4px;font-size:15px}
+.sugarbox{margin:10px 0 4px}
+.sugarbox .lbl{display:block;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);margin-bottom:6px}
+.sugarbox .chips{margin-bottom:8px}

@@ -131,6 +131,9 @@ F('Burro di arachidi',A,'g',[['','',588,25,20,50,6]]);
 F('Olio extravergine d\'oliva',A,'g',[['','',900,0,0,100,0]],'Un cucchiaio sono circa 13 g.');
 F('Cioccolato fondente 70%',A,'g',[['','',598,7.8,46,43,11]]);
 F('Miele',A,'g',[['','',304,0.3,82,0,0]]);
+F('Zucchero',A,'g',[['bianco','',387,0,100,0,0,'',5],['di canna','',380,0,98,0,0,'',5]],'Un cucchiaino colmo è circa 5 g, un cucchiaio circa 15 g.');
+F('Caffè',A,'ml',[['espresso','',9,0.1,1.7,0.2,0,'',30],['filtro / americano','',1,0.1,0,0,0,'',200]],'Senza zucchero. Aggiungilo quando scegli la bevanda.');
+F('Tè',A,'ml',[['','',1,0,0.3,0,0,'',200]],'Infuso senza zucchero né latte.');
 F('Proteine in polvere (whey)',A,'g',[['valori tipici','',380,80,6,5,0,'s']],'Cambia molto da marca a marca: meglio usare l\'etichetta del tuo barattolo.');
 
 /* Quantita' di partenza tipiche (g o ml, come lo mangi): sono MIE stime, l'app lo avvisa. Test = testo cercato dentro "parte cottura". */

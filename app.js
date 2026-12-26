@@ -35,7 +35,8 @@ const FIXED_X=[['Fibre','#cFib'],['Zuccheri','#cSug'],['Grassi saturi','#cSat'],
 const DEFAULT_U={'vitamina a':'µg','vitamina b12':'µg','vitamina d':'µg','vitamina k':'µg','vitamina b9':'µg','folati':'µg','biotina':'µg','selenio':'µg','iodio':'µg'};
 const WEEK=['Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato','Domenica'];
 const DEFAULT_PROFILE={sex:'M',age:18,height:175,weight:70,neat:1.3,surplus:10,protein:1.8,
-  plan:['R','R','R','R','R','R','R'],swimMin:60,swimInt:'mid',gymMin:60,gymInt:'mid',glassMl:200,bottleMl:500,touched:false};
+  plan:['R','R','R','R','R','R','R'],swimMin:60,swimInt:'mid',gymMin:60,gymInt:'mid',glassMl:200,bottleMl:500,touched:false,
+  sugar:{src:'w',n:'Zucchero',k:387,p:0,c:100,f:0,tsp:5,tbsp:15},sugarMem:{}};
 
 /* ---------- state ---------- */
 const TODAY=iso(new Date());
@@ -486,6 +487,27 @@ function renderResults(){
 }
 /* ---------- alimenti comuni (catalogo in foods.js) ---------- */
 
+/* ---------- impostazioni: zucchero ---------- */
+const SUGARS={w:{n:'Zucchero',k:387,p:0,c:100,f:0},b:{n:'Zucchero di canna',k:380,p:0,c:98,f:0}};
+function renderSugarSettings(){
+  const s=S.profile.sugar, el=$('#sgSrc');
+  el.innerHTML='<option value="w">Zucchero bianco (standard)</option><option value="b">Zucchero di canna</option>'+
+    S.foods.filter(f=>f.un!=='ml').sort((a,b)=>a.n.localeCompare(b.n,'it')).map(f=>'<option value="f:'+esc(f.id)+'">'+esc(f.n)+' (mio alimento)</option>').join('');
+  el.value=s.src||'w'; if(el.value!==(s.src||'w')) el.value='w';
+  $('#sgTsp').value=s.tsp; $('#sgTbsp').value=s.tbsp;
+}
+$('#sgSrc').addEventListener('change',()=>{
+  const v=$('#sgSrc').value, s=S.profile.sugar;
+  let src=SUGARS[v];
+  if(v.indexOf('f:')===0){const f=foodById(v.slice(2)); if(f) src={n:f.n,k:f.k,p:f.p,c:f.c,f:f.f};}
+  if(!src) src=SUGARS.w;
+  Object.assign(s,src,{src:v}); queueSave('profile');
+});
+['sgTsp','sgTbsp'].forEach(id=>$('#'+id).addEventListener('change',()=>{
+  const v=parseNum($('#'+id).value), s=S.profile.sugar;
+  if(v>0){s[id==='sgTsp'?'tsp':'tbsp']=v; queueSave('profile');} else renderSugarSettings();
+}));
+
 /* ---------- temi ---------- */
 const THEME_KEY='yourfood.theme';
 const LIGHT_BASE={'--bg':'#ECF2F2','--surface':'#FFFFFF','--surface-2':'#E4EDED','--ink':'#0F2629','--ink-2':'#51696C','--line':'#CBDADB','--accent':'#0A7C85','--accent-ink':'#FFFFFF','--accent-soft':'#D2EEF0','--p':'#C0432C','--c':'#B67A05','--f':'#3A6DBF','--ok':'#26805A','--warn':'#A8700F','--bad':'#B93A2B'};
@@ -569,11 +591,26 @@ function pickCommon(keep){
   cmn.defG=g;
   openPick({id:'cmn:'+f.id+':'+v.cut+':'+v.how,n:name,k:v.k,p:v.p,c:v.c,f:v.f,g:g,u:0,un:f.un,list:'',x:(v.fib?[{n:'Fibre',v:v.fib,u:'g'}]:[]).concat(v.x||[]),note:note.trim(),warn:WARN[weighKind(f,v)]||'',common:true},edited);
 }
+function pickTotal(){return (parseFloat($('#pickG').value)||0)*(parseNum($('#pickN').value)||0);}
 function updatePreview(){
-  const g=parseFloat($('#pickG').value), el=$('#pickPreview');
+  const g=pickTotal(), el=$('#pickPreview');
   if(!pick||!(g>0)){el.textContent='';return;}
-  const k=g/100;
-  el.innerHTML='<b>'+fmt(pick.k*k)+'</b> kcal<br>P '+f1(pick.p*k)+' · C '+f1(pick.c*k)+' · G '+f1(pick.f*k);
+  const k=g/100, n=parseNum($('#pickN').value)||1;
+  el.innerHTML='<b>'+fmt(pick.k*k)+'</b> kcal · P '+f1(pick.p*k)+' · C '+f1(pick.c*k)+' · G '+f1(pick.f*k)+(n!==1?'<br><span class="muted">'+fmt(g)+' '+(pick.un||'g')+' in tutto</span>':'');
+}
+/* zucchero nelle bevande leggere (caffe', te', latte) */
+let sug={u:'',n:1};
+function sugarOK(f){return !!f&&f.un==='ml'&&f.c<8&&f.k<70&&!/birra|vino/i.test(f.n);}
+function sugarGrams(){const s=S.profile.sugar;return sug.u?sug.n*(sug.u==='tsp'?s.tsp:s.tbsp):0;}
+function renderSugar(){
+  const box=$('#sugarBox');
+  if(!pick||!sugarOK(pick)){box.hidden=true;return;}
+  box.hidden=false;
+  const s=S.profile.sugar;
+  $('#sugarU').innerHTML=[['','Senza'],['tsp','Cucchiaino'],['tbsp','Cucchiaio']].map(a=>'<button type="button" class="chip" data-su="'+a[0]+'" aria-pressed="'+(sug.u===a[0])+'">'+a[1]+'</button>').join('');
+  $('#sugarN').innerHTML=sug.u?[0.5,1,2,3].map(n=>'<button type="button" class="chip" data-sn="'+n+'" aria-pressed="'+(sug.n===n)+'">'+(n===0.5?'½':n)+'</button>').join(''):'';
+  const gr=sugarGrams();
+  $('#sugarInfo').textContent=gr?fmt(gr)+' g di '+s.n.toLowerCase()+' · '+fmt(s.k*gr/100)+' kcal':'';
 }
 function openPick(f,keepG){
   const prevG=$('#pickG').value;
@@ -584,11 +621,12 @@ function openPick(f,keepG){
   $('#pickNote').textContent=f.note||'';
   const w=$('#pickWarn'); w.textContent=f.warn||''; w.hidden=!f.warn;
   if(f.warn) $('#pickNote').textContent='';
-  $('#pickGLabel').textContent='Quantità ('+(f.un||'g')+')';
+  $('#pickGLabel').textContent='Una porzione ('+(f.un||'g')+')';
   $('#pickG').value=(keepG&&prevG)?prevG:(f.g||100);
+  if(!keepG) $('#pickN').value='1';
+  if(!keepG){const m=(S.profile.sugarMem||{})[f.n]; sug=m?{u:m.u,n:m.n}:{u:'',n:1};}
   $('#pickWhen').textContent=whenLabel(S.meal);
-  updatePreview(); syncSheet();
-  if(!keepG){const g=$('#pickG'); g.focus(); g.select();}
+  updatePreview(); renderSugar(); syncSheet();
 }
 function closePick(){pick=null;cmn=null;$('#foodPick').hidden=true;$('#varBox').hidden=true;syncSheet();}
 function whenLabel(meal){
@@ -721,7 +759,7 @@ function showTab(name){
 }
 function renderAll(){
   renderHeader(); renderDayCard(); renderNumbers(); renderMeals(); renderMealChips();
-  renderResults(); renderCommon(); renderDishes(); renderWaterForm(); syncProfileForm(); renderWaterTable(); renderWeight();
+  renderResults(); renderCommon(); renderDishes(); renderWaterForm(); syncProfileForm(); renderWaterTable(); renderWeight(); renderSugarSettings();
 }
 function onProfileChanged(){
   S.profile.touched=true;
@@ -758,6 +796,8 @@ document.addEventListener('click',e=>{
     inp.dispatchEvent(new Event('input',{bubbles:true}));
     return;
   }
+  if(t.dataset.su!==undefined){sug.u=t.dataset.su;renderSugar();return;}
+  if(t.dataset.sn!==undefined){sug.n=parseFloat(t.dataset.sn);renderSugar();return;}
   if(t.dataset.wunit){S.wUnit=t.dataset.wunit;$('#wq').value=WUNITS[S.wUnit].def;renderWaterForm();return;}
   if(t.dataset.wquick){$('#wq').value=t.dataset.wquick;updateWaterPreview();return;}
   if(t.dataset.wtdel){const d=editDay(S.date);d.water=(d.water||[]).filter(x=>x.id!==t.dataset.wtdel);queueSave('d-'+S.date);renderNumbers();return;}
@@ -815,13 +855,23 @@ function handleProfileInput(e){
 }
 $('#foodSearch').addEventListener('input',()=>{renderResults();renderCommon();});
 $('#pickG').addEventListener('input',updatePreview);
+$('#pickN').addEventListener('input',updatePreview);
 $('#pickCancel').addEventListener('click',closePick);
 $('#pickAdd').addEventListener('click',()=>{
-  const g=parseFloat($('#pickG').value);
+  const g=pickTotal();
   if(!pick||!(g>0)){$('#pickG').setAttribute('aria-invalid','true');return;}
   $('#pickG').setAttribute('aria-invalid','false');
   const k=g/100;
-  addEntry({meal:S.meal,name:pick.n,g:g,un:pick.un||'g',kcal:r1(pick.k*k),p:r1(pick.p*k),c:r1(pick.c*k),f:r1(pick.f*k),x:scaleExtras(pick,k)});
+  addEntry({meal:S.meal,name:pick.n,g:r1(g),un:pick.un||'g',kcal:r1(pick.k*k),p:r1(pick.p*k),c:r1(pick.c*k),f:r1(pick.f*k),x:scaleExtras(pick,k)});
+  if(sugarOK(pick)){
+    const sg=S.profile.sugar, gr=sugarGrams(), mem=S.profile.sugarMem||(S.profile.sugarMem={});
+    if(gr>0){
+      const q=gr/100;
+      addEntry({meal:S.meal,name:sg.n,g:r1(gr),un:'g',kcal:r1(sg.k*q),p:r1(sg.p*q),c:r1(sg.c*q),f:r1(sg.f*q),x:[]});
+      mem[pick.n]={u:sug.u,n:sug.n};
+    } else delete mem[pick.n];
+    queueSave('profile');
+  }
   pick.u=Date.now();
   queueSave('foods');
   const added=pick.n;
@@ -844,8 +894,8 @@ function addExtraRow(n,v,u){
   return row;
 }
 function unitLabels(un){
-  $('#cGLabel').textContent='Porzione abituale ('+un+')';
-  $('#cPer').textContent="Valori ogni 100 "+un+", dall'etichetta";
+  $('#cGLabel').textContent='Una porzione ('+un+')';
+  $('#cRefLabel').textContent='Valori riferiti a ('+un+')';
 }
 $('#cUn').addEventListener('change',()=>unitLabels($('#cUn').value));
 function openNew(){$('#newFood').hidden=false;syncSheet();}
@@ -853,7 +903,7 @@ function closeNew(){$('#newFood').hidden=true;if(S.editId) resetForm();syncSheet
 function resetForm(){
   S.editId=null;
   $('#cUn').value='g'; unitLabels('g');
-  ['#cName','#cList','#cG','#cK','#cP','#cC','#cF','#cFib','#cSug','#cSat','#cSalt'].forEach(id=>{$(id).value='';});
+  ['#cName','#cList','#cG','#cRef','#cK','#cP','#cC','#cF','#cFib','#cSug','#cSat','#cSalt'].forEach(id=>{$(id).value='';});
   $('#cExtra').innerHTML='';
   $('#newFoodTitle').textContent='Nuovo alimento';
   $('#cAdd').textContent='Salva nei miei alimenti';
@@ -870,7 +920,7 @@ function startEdit(food){
   $('#cUn').value=food.un||'g'; unitLabels(food.un||'g');
   $('#cName').value=food.n; $('#cList').value=food.list||''; $('#cG').value=food.g||'';
   $('#cK').value=food.k; $('#cP').value=food.p; $('#cC').value=food.c; $('#cF').value=food.f;
-  if((food.x&&food.x.length)||food.list||food.un==='ml'||(food.g&&food.g!==100)) $('#cMore').open=true;
+  if((food.x&&food.x.length)||food.list) $('#cMore').open=true;
   (food.x||[]).forEach(e=>{
     const fx=FIXED_X.find(a=>norm(a[0])===norm(e.n)&&e.u==='g');
     if(fx) $(fx[1]).value=e.v; else addExtraRow(e.n,e.v,e.u);
@@ -895,11 +945,13 @@ $('#cExtra').addEventListener('change',e=>{
 $('#cAdd').addEventListener('click',()=>{
   const num=id=>{const v=parseNum($(id).value);return v>=0?v:0;};
   const name=$('#cName').value.trim();
-  const p=num('#cP'),c=num('#cC'),f=num('#cF');
+  const p=num('#cP')*(100/(num('#cRef')||100)),c=num('#cC')*(100/(num('#cRef')||100)),f=num('#cF')*(100/(num('#cRef')||100));
   let k=num('#cK');
   const kGiven=k>0;
+  const ref=num('#cRef')||100, fac=100/ref;
   if(!name){toast('Scrivi il nome dell\'alimento.');return;}
   if(!kGiven) k=4*p+4*c+9*f;
+  k*=fac;
   if(!(k>0)){toast('Inserisci almeno le calorie o i macro.');return;}
   const key=norm(name);
   let food=S.editId?foodById(S.editId):S.foods.find(x=>norm(x.n)===key);
@@ -908,7 +960,7 @@ $('#cAdd').addEventListener('click',()=>{
   if(!food){food={id:uid()};S.foods.push(food);}
   const est=4*p+4*c+9*f;
   const warn=kGiven&&Math.abs(k-est)>Math.max(30,0.2*k)?' Controlla i valori: le calorie non tornano con proteine, carboidrati e grassi (sarebbero circa '+fmt(est)+').':'';
-  Object.assign(food,{n:name,un:$('#cUn').value==='ml'?'ml':'g',list:canonList($('#cList').value),k:r1(k),p:r1(p),c:r1(c),f:r1(f),g:num('#cG')||100,u:Date.now(),x:readExtras()});
+  Object.assign(food,{n:name,un:$('#cUn').value==='ml'?'ml':'g',list:canonList($('#cList').value),k:r1(k),p:r1(p),c:r1(c),f:r1(f),g:num('#cG')||ref,u:Date.now(),x:readExtras().map(e=>({n:e.n,v:r3(e.v*fac),u:e.u}))});
   queueSave('foods');
   resetForm(); closeNew();
   S.listFilter='';
