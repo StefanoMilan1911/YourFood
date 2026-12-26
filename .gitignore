@@ -1,0 +1,26 @@
+# Flutter / Android: file generati, pesanti
+app-android/build/
+app-android/.dart_tool/
+app-android/.idea/
+app-android/.flutter-plugins-dependencies
+app-android/android/.gradle/
+app-android/android/.kotlin/
+app-android/android/local.properties
+app-android/android/key.properties
+app-android/android/app/release/
+*.apk
+*.aab
+*.jks
+*.keystore
+*.iml
+# Segreti e dati personali
+.env
+.env.*
+google-services.json
+*.pem
+yourfood-backup*.json
+# Sistema / editor
+.DS_Store
+Thumbs.db
+*.log
+.vscode/
