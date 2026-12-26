@@ -894,7 +894,6 @@ function addExtraRow(n,v,u){
   return row;
 }
 function unitLabels(un){
-  $('#cGLabel').textContent='Una porzione ('+un+')';
   $('#cRefLabel').textContent='Valori riferiti a ('+un+')';
 }
 $('#cUn').addEventListener('change',()=>unitLabels($('#cUn').value));

@@ -92,15 +92,13 @@
         <div class="pick sheet" id="newFood" role="dialog" aria-modal="true" aria-labelledby="newFoodTitle" hidden>
           <div class="pick-head"><strong id="newFoodTitle">Nuovo alimento</strong><button class="sheet-x" type="button" id="newFoodClose" aria-label="Chiudi">&times;</button></div>
           <label class="field"><span>Nome</span><input id="cName" type="text" maxlength="60" autocomplete="off"></label>
-          <div class="grid2">
-            <label class="field"><span>Tipo</span>
-              <select id="cUn">
-                <option value="g">Cibo (grammi)</option>
-                <option value="ml">Bevanda (millilitri)</option>
-              </select>
-            </label>
-            <label class="field"><span id="cGLabel">Una porzione (g)</span><input id="cG" type="number" inputmode="decimal" min="1" step="any" placeholder="100"></label>
-          </div>
+          <label class="field"><span>Tipo</span>
+            <select id="cUn">
+              <option value="g">Cibo (grammi)</option>
+              <option value="ml">Bevanda (millilitri)</option>
+            </select>
+          </label>
+          <input id="cG" type="hidden">
           <label class="field"><span id="cRefLabel">Valori riferiti a (g)</span><input id="cRef" type="number" inputmode="decimal" min="1" step="any" placeholder="100"></label>
           <div class="eyebrow sec" id="cPer">Valori dall'etichetta</div>
           <div class="grid2">
