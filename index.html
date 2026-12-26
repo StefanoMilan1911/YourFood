@@ -57,18 +57,11 @@
         <h2 class="h">Aggiungi cibo</h2>
         <div class="chips mealchips" role="group" aria-label="Pasto"></div>
         <label class="field" style="margin-top:14px">
-          <span>I tuoi alimenti</span>
-          <input id="foodSearch" type="search" placeholder="Cerca per nome" autocomplete="off">
+          <span>Cerca alimento</span>
+          <input id="foodSearch" type="search" placeholder="Es. pollo, riso, banana" autocomplete="off">
         </label>
         <div class="chips" id="listChips" role="group" aria-label="Liste di alimenti" style="margin-top:12px" hidden></div>
         <div class="results" id="foodResults"></div>
-        <div class="common" id="commonBox">
-          <button type="button" class="sec-toggle" data-toggle="common" id="commonToggle" aria-expanded="false" aria-controls="commonBody"><span>Alimenti comuni</span><span class="sec-go" aria-hidden="true">▾</span></button>
-          <div id="commonBody" hidden>
-            <div class="chips" id="catChips" role="group" aria-label="Categorie di alimenti comuni"></div>
-            <div class="results" id="commonResults"></div>
-          </div>
-        </div>
         <div class="pick sheet" id="foodPick" role="dialog" aria-modal="true" aria-labelledby="pickName" hidden>
           <div class="pick-head"><strong id="pickName"></strong><button class="sheet-x" type="button" id="pickCancel" aria-label="Chiudi">&times;</button></div>
           <div class="sheet-when" id="pickWhen"></div>
@@ -82,13 +75,6 @@
             <label class="field"><span id="pickGLabel">Quantità (g)</span><input id="pickG" type="number" inputmode="decimal" min="1" step="1"></label>
             <div class="preview" id="pickPreview"></div>
           </div>
-          <div class="chips adj" id="pickAdj" role="group" aria-label="Cambia la quantità">
-            <button type="button" class="chip" data-adj="pickG" data-d="-50">−50</button>
-            <button type="button" class="chip" data-adj="pickG" data-d="-10">−10</button>
-            <button type="button" class="chip" data-adj="pickG" data-d="10">+10</button>
-            <button type="button" class="chip" data-adj="pickG" data-d="50">+50</button>
-          </div>
-          <p class="pickdetail" id="pickDetail"></p>
           <button class="btn" type="button" id="pickAdd">Aggiungi</button>
           <div class="pick-actions"><button class="link" type="button" id="pickEdit">Modifica</button></div>
         </div>

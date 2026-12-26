@@ -471,7 +471,7 @@ function renderResults(){
     return;
   }
   if(!S.foods.length){
-    el.innerHTML='<p class="muted">Il tuo elenco è vuoto. Cerca un alimento qui sopra, scegli tra gli alimenti comuni o creane uno nuovo.</p>';
+    el.innerHTML='<p class="muted">Il tuo elenco è vuoto. Cerca un alimento qui sopra o creane uno nuovo.</p>';
     return;
   }
   if(!list.length){
@@ -536,26 +536,8 @@ let cmn=null;
 const UI_KEY='yourfood.ui';
 const ui=(function(){let u={recent:true,common:false,vit:false,streak:true};try{const r=JSON.parse(localStorage.getItem(UI_KEY)||'null');if(r&&typeof r==='object'){if(typeof r.recent==='boolean')u.recent=r.recent;if(typeof r.common==='boolean')u.common=r.common;if(typeof r.vit==='boolean')u.vit=r.vit;if(typeof r.streak==='boolean')u.streak=r.streak;}}catch(e){}return u;})();
 function saveUi(){try{localStorage.setItem(UI_KEY,JSON.stringify(ui));}catch(e){}}
-function syncToggles(){
-  const q=$('#foodSearch').value.trim();
-  $('#commonBox').hidden=!!q;
-  const open=ui.common;
-  $('#commonBody').hidden=!open;
-  const b=$('#commonToggle'); b.setAttribute('aria-expanded',String(open)); b.classList.toggle('open',open);
-}
-function renderCommon(){
-  const q=norm($('#foodSearch').value.trim());
-  syncToggles();
-  $('#catChips').innerHTML=COMMON_CATS.map(c=>'<button type="button" class="chip" data-ccat="'+esc(c)+'" aria-pressed="'+(S.cat===c)+'">'+esc(c)+'</button>').join('');
-  if(q) return;
-  let pool=[];
-  if(S.cat) pool=COMMON.filter(f=>f.cat===S.cat);
-  const el=$('#commonResults');
-  if(!pool.length){el.innerHTML=S.cat?'<p class="muted">Nessun alimento in questa categoria.</p>':'<p class="muted">Scegli una categoria o scrivi un nome nella ricerca.</p>';return;}
-  el.innerHTML='<ul class="list">'+pool.map(f=>{
-    const sub=commonSub(f);
-    return '<li class="resrow"><button type="button" class="res" data-cfood="'+f.id+'"><span class="res-name">'+esc(f.n)+'</span><span class="res-cat">'+esc(sub||f.cat)+'</span><span class="res-go" aria-hidden="true">›</span></button></li>';}).join('')+'</ul>';
-}
+function syncToggles(){}
+function renderCommon(){}
 function openCommon(id){
   const f=COMMON.find(x=>x.id===id); if(!f) return;
   cmn={f:f,cut:f.v[0].cut,how:f.v[0].how,defG:null};
@@ -582,18 +564,16 @@ const WARN={dry:'Attenzione: pesa PRIMA di cuocere (peso da secco).',cooked:'Att
 function pickCommon(keep){
   const f=cmn.f, v=f.v.find(x=>x.cut===cmn.cut&&x.how===cmn.how)||f.v[0];
   const name=[f.n,v.cut,v.how].filter(Boolean).join(', ');
-  const note=(v.est?'Valore stimato: controllalo su una tabella o sull\'etichetta. ':'')+(v.pt?'Quantità di partenza: porzione tipica, cambiala con il peso reale. ':'')+f.tip;
+  const note=v.est?'Valore stimato, controllalo.':'';
   const g=v.g||100, edited=!!keep&&cmn.defG!==null&&parseFloat($('#pickG').value)!==cmn.defG;
   cmn.defG=g;
   openPick({id:'cmn:'+f.id+':'+v.cut+':'+v.how,n:name,k:v.k,p:v.p,c:v.c,f:v.f,g:g,u:0,un:f.un,list:'',x:(v.fib?[{n:'Fibre',v:v.fib,u:'g'}]:[]).concat(v.x||[]),note:note.trim(),warn:WARN[weighKind(f,v)]||'',common:true},edited);
 }
 function updatePreview(){
-  const g=parseFloat($('#pickG').value), el=$('#pickPreview'), dt=$('#pickDetail');
-  if(!pick||!(g>0)){el.textContent='';dt.textContent='';return;}
+  const g=parseFloat($('#pickG').value), el=$('#pickPreview');
+  if(!pick||!(g>0)){el.textContent='';return;}
   const k=g/100;
   el.innerHTML='<b>'+fmt(pick.k*k)+'</b> kcal<br>P '+f1(pick.p*k)+' · C '+f1(pick.c*k)+' · G '+f1(pick.f*k);
-  const tg=calc(S.profile,getDay(S.date)).target;
-  dt.textContent=scaleExtras(pick,k).map(e=>{const rf=refFor(e.n,S.profile,tg);const pc=rf&&rf.type==='min'&&rf.g?Math.round(e.v*(TO_G[e.u]||1)/rf.g*100):null;return e.n+' '+fmtX(e.v)+' '+e.u+(pc!==null?' ('+pc+'% al giorno)':'');}).join(' · ');
 }
 function openPick(f,keepG){
   const prevG=$('#pickG').value;
@@ -606,8 +586,6 @@ function openPick(f,keepG){
   if(f.warn) $('#pickNote').textContent='';
   $('#pickGLabel').textContent='Quantità ('+(f.un||'g')+')';
   $('#pickG').value=(keepG&&prevG)?prevG:(f.g||100);
-  const small=(f.g||100)<=60, ch=small?[-10,-5,5,10]:[-50,-10,10,50];
-  $('#pickAdj').innerHTML=ch.map(d=>'<button type="button" class="chip" data-adj="pickG" data-d="'+d+'">'+(d<0?'−':'+')+Math.abs(d)+'</button>').join('');
   $('#pickWhen').textContent=whenLabel(S.meal);
   updatePreview(); syncSheet();
   if(!keepG){const g=$('#pickG'); g.focus(); g.select();}
