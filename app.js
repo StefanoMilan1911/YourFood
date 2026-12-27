@@ -181,11 +181,23 @@ function lsWrite(){
 }
 /* Ponte verso l'app Android (Flutter): ogni salvataggio viene copiato anche fuori dal browser.
    Nel browser normale window.YourFoodNative non esiste e questa parte non fa nulla. */
-function nativePost(json){
+/* La copia verso Android e' la seconda copia (la prima e' il localStorage): la invio al massimo ogni 4 secondi
+   e subito quando l'app va in secondo piano o si chiude, cosi' non rallenta i salvataggi mentre aggiungi cibo. */
+let nativeTimer=null, nativePending=null;
+function nativeFlush(){
+  clearTimeout(nativeTimer); nativeTimer=null;
+  if(nativePending===null) return;
+  const j=nativePending; nativePending=null;
   try{
-    if(window.YourFoodNative&&typeof window.YourFoodNative.postMessage==='function') window.YourFoodNative.postMessage(json);
+    if(window.YourFoodNative&&typeof window.YourFoodNative.postMessage==='function') window.YourFoodNative.postMessage(j);
   }catch(e){}
 }
+function nativePost(json){
+  nativePending=json;
+  if(!nativeTimer) nativeTimer=setTimeout(nativeFlush,4000);
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden') nativeFlush();});
+window.addEventListener('pagehide',nativeFlush);
 /* Chiamata da Flutter a pagina caricata: se il browser interno e' vuoto, rimette i dati salvati nativamente. */
 window.yourfoodRestore=function(json){
   try{
