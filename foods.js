@@ -137,6 +137,80 @@ F('Tè',A,'ml',[['','',1,0,0.3,0,0,'',200]],'Infuso senza zucchero né latte.');
 F('Proteine in polvere (whey)',A,'g',[['valori tipici','',380,80,6,5,0,'s']],'Cambia molto da marca a marca: meglio usare l\'etichetta del tuo barattolo.');
 
 /* Quantita' di partenza tipiche (g o ml, come lo mangi): sono MIE stime, l'app lo avvisa. Test = testo cercato dentro "parte cottura". */
+/* Aggiunti su richiesta (pranzi di tutti i giorni) */
+F("Piselli",V,'g',[
+ ["",cr,81,5.4,14.4,0.4,5.7,'',80],
+ ["",bo,84,5.4,15.6,0.2,5.5,'',80]
+],"");
+F("Cipolla",V,'g',[
+ ["",cr,40,1.1,9.3,0.1,1.7,'',100],
+ ["",ct,44,1.4,10.2,0.2,1.4,'',100]
+],"");
+F("Cipollotto",V,'g',[
+ ["",cr,32,1.8,7.3,0.2,2.6,'',40]
+],"Cipolla verde con parte bianca e verde.");
+F("Trippa (mondongo)",C,'g',[
+ ["",cr,85,12.1,0.0,3.7,0.0,'',150],
+ ["",ct,94,11.7,2.0,4.0,0.0,'',150]
+],"Mondongo è la trippa di manzo. Il valore cotto è quello della trippa lessata, senza il resto della zuppa.");
+F("Vitello",C,'g',[
+ ["fesa (magro)",cr,107,21.3,0.0,1.8,0.0,'',120],
+ ["fesa (magro)",pia,151,31.9,0.0,2.6,0.0,'',120],
+ ["fesa (magro)",pa,183,33.2,0.0,4.6,0.0,'',120],
+ ["lombata (magro)",cr,114,21.9,0.0,2.9,0.0,'',120],
+ ["lombata (magro)",fo,175,26.3,0.0,6.9,0.0,'',120]
+],"Peso a crudo e a cotto sono diversi: scegli la riga come pesi.");
+F("Cotoletta",C,'g',[
+ ["di vitello, impanata",pa,238,27.3,9.9,9.2,0.3,'',120],
+ ["di vitello, impanata",ar,215,28,10,6.5,0,'s',120],
+ ["di pollo, impanata",pa,255,27,9,12,0,'s',120],
+ ["di maiale, impanata",pa,260,24,10,13,0,'s',120]
+],"Impanata e fritta (alla milanese). Il valore di vitello è USDA (vitello impanato in padella); pollo e maiale e la friggitrice ad aria sono mie stime. Con più olio o burro le calorie salgono.");
+F("Cordon bleu",C,'g',[
+ ["",pa,265,17,12,16,0,'s',150],
+ ["",fo,245,18,12,14,0,'s',150]
+],"Pollo o maiale impanato con prosciutto e formaggio. Valore stimato da me: varia molto tra marche e casa, controlla l'etichetta se è confezionato.");
+F("Maiale",C,'g',[
+ ["macinato",cr,263,16.9,0.0,21.2,0.0,'',120],
+ ["macinato",ct,297,25.7,0.0,20.8,0.0,'',120],
+ ["spalla (magro)",cr,148,19.6,0.0,7.1,0.0,'',120],
+ ["spalla (magro)",fo,230,25.3,0.0,13.5,0.0,'',120],
+ ["costine",cr,277,15.5,0.0,23.4,0.0,'',200],
+ ["costine",fo,361,20.9,0.0,30.9,0.0,'',200],
+ ["costine",bo,397,29.1,0.0,30.3,0.0,'',200]
+],"Per le costine il peso comprende solo la parte commestibile, senza osso. Il peso a cotto è diverso da quello a crudo.");
+F("Salsiccia di maiale",C,'g',[
+ ["",cr,290,13.9,3.0,24.3,0.0,'',100],
+ ["",pa,324,18.4,1.9,26.4,0.0,'',100],
+ ["",pia,324,18.4,1.9,26.4,0.0,'',100]
+],"Salsiccia fresca di maiale.");
+F("Hamburger di manzo (solo carne)",C,'g',[
+ ["macinato 15% di grassi",cr,215,18.6,0.0,15.0,0.0,'',120],
+ ["macinato 15% di grassi",pia,232,24.6,0.0,14.0,0.0,'',120],
+ ["macinato 15% di grassi",fo,240,25.9,0.0,14.4,0.0,'',120],
+ ["macinato 20% di grassi",cr,254,17.2,0.0,20.0,0.0,'',120],
+ ["macinato 20% di grassi",pia,246,24.0,0.0,15.9,0.0,'',120]
+],"Solo la carne, senza pane né condimenti. Peso a crudo e a cotto sono diversi.");
+F("Cozze",P,'g',[
+ ["",cr,86,11.9,3.7,2.2,0.0,'',100],
+ ["",ct,172,23.8,7.4,4.5,0.0,'',100]
+],"Parte commestibile, senza guscio.");
+F("Vongole",P,'g',[
+ ["",cr,86,14.7,3.6,1.0,0.0,'',100],
+ ["",ct,148,25.6,5.1,1.9,0.0,'',100]
+],"Parte commestibile, senza guscio.");
+F("Calamari",P,'g',[
+ ["",cr,92,15.6,3.1,1.4,0.0,'',100],
+ ["",pa,175,17.9,7.8,7.5,0.0,'',100]
+],"La riga \"in padella\" è il calamaro fritto USDA: indicativa.");
+F("Polpo",P,'g',[
+ ["",cr,82,14.9,2.2,1.0,0.0,'',100],
+ ["",ct,164,29.8,4.4,2.1,0.0,'',100]
+],"");
+F("Frutti di mare (misto)",P,'g',[
+ ["",cr,81,13.8,2.6,1.3,0.0,'',150],
+ ["",ct,151,25.5,4.6,2.6,0.0,'',150]
+],"Media di cozze, vongole, gamberi e polpo. Se sai cosa c'è nel piatto, usa i singoli alimenti.");
 function PT(n,def,over){
   const f=COMMON.find(x=>x.n===n); if(!f) return;
   f.v.forEach(v=>{
@@ -345,7 +419,48 @@ const VD=[
 ["Olio extravergine d'oliva","","","A",171413,[0, 0, 0, 14.3, 60.2, 0, 0, 0, 0, 0, 0, 1.0, 0.56, 0, 0, 1.0]],
 ["Cioccolato fondente 70%","","","E",170273,[2.0, null, null, 0.59, 7.3, 0.034, 0.078, 1.05, 0.038, 0.28, null, 73.0, 11.9, 228.0, 3.31, 715.0]],
 ["Miele","","","E",169640,[0, 0.5, 0, 0, 0, 0, 0.038, 0.121, 0.024, 0, 2.0, 6.0, 0.42, 2.0, 0.22, 52.0]],
-["Proteine in polvere (whey)","valori tipici","","A",173177,[872.0, 34.9, 0, 7.85, 46.5, 0.872, 0.988, 11.6, 1.16, 3.49, 233.0, 698.0, 1.26, 233.0, 8.72, 872.0]]
+["Proteine in polvere (whey)","valori tipici","","A",173177,[872.0, 34.9, 0, 7.85, 46.5, 0.872, 0.988, 11.6, 1.16, 3.49, 233.0, 698.0, 1.26, 233.0, 8.72, 872.0]],
+["Piselli","","crudo","E","170419",[38.0, 40.0, 0, 0.13, 24.8, 0.266, 0.132, 2.09, 0.169, 0, 65.0, 25.0, 1.47, 33.0, 1.24, 244.0]],
+["Piselli","","bollito","E","170420",[40.0, 14.2, 0, 0.14, 25.9, 0.259, 0.149, 2.02, 0.216, 0, 63.0, 27.0, 1.54, 39.0, 1.19, 271.0]],
+["Cipolla","","crudo","E","170000",[0, 7.4, 0, 0.02, 0.4, 0.046, 0.027, 0.116, 0.12, 0, 19.0, 23.0, 0.21, 10.0, 0.17, 146.0]],
+["Cipolla","","cotto","E","170001",[0, 5.2, 0, 0.02, 0.5, 0.042, 0.023, 0.165, 0.129, 0, 15.0, 22.0, 0.24, 11.0, 0.21, 166.0]],
+["Cipollotto","","crudo","E","170005",[50.0, 18.8, 0, 0.55, 207.0, 0.055, 0.08, 0.525, 0.061, 0, 64.0, 72.0, 1.48, 20.0, 0.39, 276.0]],
+["Trippa (mondongo)","","crudo","E","170599",[0, 0, 0, 0.09, 0, 0, 0.064, 0.881, 0.014, 1.39, 5.0, 69.0, 0.59, 13.0, 1.42, 67.0]],
+["Trippa (mondongo)","","cotto","E","174769",[0, 0, null, 0.14, 0, 0, 0.025, 0.461, 0, 0.72, 3.0, 81.0, 0.66, 15.0, 1.71, 42.0]],
+["Vitello","fesa (magro)","crudo","E","175269",[0, 0, null, 0.29, null, 0.08, 0.28, 9.56, 0.47, 1.05, 14.0, 5.0, 0.8, 27.0, 2.34, 372.0]],
+["Vitello","fesa (magro)","alla piastra","E","174880",[0, 0, 0.6, 0.43, 1.3, 0.093, 0.47, 10.1, 0.761, 2.72, 8.0, 6.0, 1.39, 38.0, 3.29, 323.0]],
+["Vitello","fesa (magro)","in padella con olio","E","175272",[0, 0, 0, 0.42, 5.0, 0.07, 0.37, 12.6, 0.51, 1.51, 16.0, 7.0, 0.87, 32.0, 3.38, 442.0]],
+["Vitello","lombata (magro)","crudo","E","173826",[0, 0, 1.2, 0.27, 1.1, 0.086, 0.31, 7.25, 0.683, 2.65, 3.0, 11.0, 0.85, 47.0, 2.15, 260.0]],
+["Vitello","lombata (magro)","al forno","E","175274",[0, 0, 0, 0.49, 5.5, 0.06, 0.3, 9.46, 0.37, 1.31, 16.0, 21.0, 0.85, 26.0, 3.24, 340.0]],
+["Cotoletta","di vitello, impanata","in padella con olio","E","173819",[10.0, 0, 0, 0.53, 5.1, 0.16, 0.35, 10.3, 0.4, 1.24, 27.0, 39.0, 1.64, 31.0, 2.75, 371.0]],
+["Cotoletta","di vitello, impanata","in friggitrice ad aria","A","175271",[10.0, 0, 0, 0.53, 5.1, 0.16, 0.36, 10.8, 0.42, 1.28, 28.0, 39.0, 1.64, 32.0, 2.87, 383.0]],
+["Cotoletta","di pollo, impanata","in padella con olio","A","171078",[7.0, 0, 0.1, 0.42, 2.4, 0.079, 0.125, 14.8, 0.64, 0.37, 4.0, 16.0, 1.14, 31.0, 1.08, 276.0]],
+["Cotoletta","di maiale, impanata","in padella con olio","A","167882",[3.0, 0, 0.5, 0.22, 0, 0.567, 0.395, 9.67, 0.562, 0.8, 0, 51.0, 0.99, 24.0, 3.42, 378.0]],
+["Maiale","macinato","crudo","E","167902",[2.0, 0.7, null, null, null, 0.732, 0.235, 4.34, 0.383, 0.7, 5.0, 14.0, 0.88, 19.0, 2.2, 287.0]],
+["Maiale","macinato","cotto","E","167903",[2.0, 0.7, 0.5, 0.21, 0, 0.706, 0.22, 4.21, 0.391, 0.54, 6.0, 22.0, 1.29, 24.0, 3.21, 362.0]],
+["Maiale","spalla (magro)","crudo","E","167845",[2.0, 0.8, null, null, null, 0.884, 0.314, 4.28, 0.415, 0.84, 5.0, 14.0, 1.22, 21.0, 3.14, 341.0]],
+["Maiale","spalla (magro)","al forno","E","167846",[2.0, 0.6, 1.0, 0.25, 0, 0.628, 0.37, 4.26, 0.317, 0.86, 5.0, 18.0, 1.5, 20.0, 4.16, 346.0]],
+["Maiale","costine","crudo","E","167853",[0, 0, 2.3, 0.37, 0, 0.319, 0.251, 4.66, 0.574, 0.38, 0, 15.0, 0.91, 16.0, 2.5, 242.0]],
+["Maiale","costine","al forno","E","169178",[0, 0, 2.2, 0.14, 0, 0.418, 0.328, 6.1, 0.59, 0.45, 0, 19.0, 1.43, 18.0, 3.26, 265.0]],
+["Maiale","costine","bollito","E","167854",[3.0, 0, 2.6, 0.34, 0, 0.408, 0.382, 5.47, 0.35, 1.08, 4.0, 47.0, 1.85, 24.0, 4.6, 320.0]],
+["Salsiccia di maiale","","crudo","E","171631",[0, 0, null, null, null, null, 0.23, 5.8, null, 1.0, null, 12.0, 1.77, 16.0, 1.91, 211.0]],
+["Salsiccia di maiale","","in padella con olio","E","174586",[10.0, 0, 1.0, 0.25, 3.4, 0.346, 0.263, 6.28, 0.371, 0.9, 4.0, 13.0, 1.25, 19.0, 2.4, 339.0]],
+["Salsiccia di maiale","","alla piastra","A","174586",[10.0, 0, 1.0, 0.25, 3.4, 0.346, 0.263, 6.28, 0.371, 0.9, 4.0, 13.0, 1.25, 19.0, 2.4, 339.0]],
+["Hamburger di manzo (solo carne)","macinato 15% di grassi","crudo","E","171796",[4.0, 0, 0.1, 0.17, 1.3, 0.042, 0.151, 4.65, 0.346, 2.17, 6.0, 15.0, 2.09, 18.0, 4.48, 295.0]],
+["Hamburger di manzo (solo carne)","macinato 15% di grassi","alla piastra","E","174033",[3.0, 0, 0, 0.13, 1.5, 0.043, 0.177, 5.78, 0.367, 2.79, 8.0, 20.0, 2.68, 22.0, 6.2, 349.0]],
+["Hamburger di manzo (solo carne)","macinato 15% di grassi","al forno","A","174035",[3.0, 0, 0, 0.12, 1.6, 0.04, 0.171, 4.93, 0.338, 2.49, 6.0, 18.0, 2.74, 20.0, 6.45, 286.0]],
+["Hamburger di manzo (solo carne)","macinato 20% di grassi","crudo","E","174036",[4.0, 0, 0.1, 0.17, 1.8, 0.043, 0.151, 4.23, 0.323, 2.14, 7.0, 18.0, 1.94, 17.0, 4.18, 270.0]],
+["Hamburger di manzo (solo carne)","macinato 20% di grassi","alla piastra","E","171798",[3.0, 0, 0, 0.13, 1.5, 0.043, 0.177, 5.53, 0.356, 2.79, 9.0, 26.0, 2.59, 21.0, 6.07, 335.0]],
+["Cozze","","crudo","E","174216",[48.0, 8.0, 0, 0.55, 0.1, 0.16, 0.21, 1.6, 0.05, 12.0, 42.0, 26.0, 3.95, 34.0, 1.6, 320.0]],
+["Cozze","","cotto","E","174217",[91.0, 13.6, null, null, null, 0.3, 0.42, 3.0, 0.1, 24.0, 76.0, 33.0, 6.72, 37.0, 2.67, 268.0]],
+["Vongole","","crudo","E","174214",[90.0, 0, 0, 0.68, 0.2, 0.015, 0.04, 0.35, 0.01, 11.3, 5.0, 39.0, 1.62, 19.0, 0.51, 46.0]],
+["Vongole","","cotto","E","171975",[171.0, 22.1, null, null, null, 0.15, 0.426, 3.35, 0.11, 98.9, 29.0, 92.0, 2.81, 18.0, 2.73, 628.0]],
+["Calamari","","crudo","E","174223",[10.0, 4.7, 0, 1.2, 0, 0.02, 0.412, 2.17, 0.056, 1.3, 5.0, 32.0, 0.68, 33.0, 1.53, 246.0]],
+["Calamari","","in padella con olio","A","171982",[11.0, 4.2, null, null, null, 0.056, 0.458, 2.6, 0.058, 1.23, 14.0, 39.0, 1.01, 38.0, 1.74, 279.0]],
+["Polpo","","crudo","E","174218",[45.0, 5.0, 0, 1.2, 0.1, 0.03, 0.04, 2.1, 0.36, 20.0, 16.0, 53.0, 5.3, 30.0, 1.68, 350.0]],
+["Polpo","","cotto","E","174249",[90.0, 8.0, 0, 1.2, 0.1, 0.057, 0.076, 3.78, 0.648, 36.0, 24.0, 106.0, 9.54, 60.0, 3.36, 630.0]],
+["Frutti di mare (misto)","","crudo","A","174216+174214+174210+174218",[59.2, 3.25, 0.025, 0.938, 0.175, 0.0563, 0.0762, 1.46, 0.145, 11.1, 20.5, 43.0, 2.77, 26.2, 1.19, 207.0]],
+["Frutti di mare (misto)","","cotto","A","174217+171975+171971+174249",[110.0, 10.9, null, null, null, 0.135, 0.236, 3.2, 0.275, 40.1, 38.2, 80.5, 4.85, 38.0, 2.6, 424.0]]
 ];
 const norm=s=>String(s).toLowerCase();
 VD.forEach(r=>{
@@ -355,5 +470,10 @@ VD.forEach(r=>{
   r[5].forEach((val,i)=>{ if(val&&!have.has(norm(N[i]))) v.x.push({n:N[i],v:val,u:U[i]}); });
   v.vs=(r[3]==='E'?'USDA ':'USDA (alimento simile) ')+r[4];
 });
+})();
+/* Nomi alternativi (spagnolo e altri) per la ricerca */
+(function(){
+const AL={'Carote':'zanahoria','Patata':'papa patatas','Patata dolce':'camote batata boniato','Pasta di semola':'fideos pasta tallarines espagueti','Pasta integrale':'fideos integrales','Pomodori':'tomate tomates','Broccoli':'brocoli brocolis','Piselli':'arveja arvejas guisantes chicharos','Cipolla':'cebolla','Cipollotto':'cebolla china cebolleta cebollin cebolla verde','Pollo':'pollo muslo pechuga alitas','Tacchino, petto':'pavo pechuga de pavo','Manzo':'carne vacuna carne res bovino ternera carne molida','Vitello':'ternera carne de ternera','Maiale':'suino cerdo puerco costillas','Maiale, lonza':'suino cerdo lomo','Trippa (mondongo)':'mondongo callos tripa','Cotoletta':'cotoleta milanesa escalope','Cordon bleu':'cordon blue','Salsiccia di maiale':'chorizo salchicha embutido','Hamburger di manzo (solo carne)':'hamburguesa carne de hamburguesa','Frutti di mare (misto)':'mariscos frutos del mar','Cozze':'mejillones','Vongole':'almejas','Calamari':'calamares','Polpo':'pulpo','Gamberi':'camarones langostinos gambas','Salmone':'salmon','Tonno':'atun','Merluzzo':'bacalao merluza','Orata':'dorada','Salumi':'jamon fiambre','Uovo':'huevo huevos','Latte':'leche','Yogurt bianco':'yogur','Yogurt greco':'yogur griego','Mozzarella':'muzzarella queso','Parmigiano':'queso parmesano','Riso bianco':'arroz','Riso integrale':'arroz integral','Pane':'pan','Fiocchi d\'avena':'avena copos de avena','Ceci':'garbanzos','Lenticchie':'lentejas','Fagioli':'frijoles porotos judias alubias','Zucchine':'zapallito calabacin zucchini','Spinaci':'espinaca espinacas','Insalata':'lechuga ensalada','Funghi champignon':'hongos champinones setas','Peperoni':'pimiento morron pimenton','Banana':'platano banano','Mela':'manzana','Pera':'pera','Arancia':'naranja','Uva':'uvas','Fragole':'frutillas fresas','Mirtilli':'arandanos','Avocado':'palta aguacate','Anguria':'sandia','Melone':'melon','Pesca':'durazno melocoton','Albicocche':'damascos albaricoques','Ciliegie':'cerezas','Fichi':'higos','Clementine':'mandarina','Burro':'manteca mantequilla','Burro di arachidi':'mantequilla de mani','Mandorle':'almendras','Noci':'nueces','Arachidi':'mani cacahuates','Maionese':'mayonesa','Miele':'miel','Zucchero':'azucar','Caffè':'cafe','Tè':'te','Succo d\'arancia':'jugo de naranja zumo','Birra':'cerveza','Olio extravergine d\'oliva':'aceite de oliva','Tofu':'tofu','Ricotta vaccina':'ricota requeson'};
+COMMON.forEach(f=>{f.al=AL[f.n]||'';});
 })();
 const COMMON_CATS=['Prodotti con etichetta','Carne','Pesce','Uova e latticini','Cereali e patate','Legumi','Verdure','Frutta','Fast food','Salse e condimenti','Altro'];

@@ -60,10 +60,11 @@
           <span>Cerca alimento</span>
           <input id="foodSearch" type="search" placeholder="Es. pollo, riso, banana" autocomplete="off">
         </label>
+        <button class="link" type="button" id="repBtn" style="margin-top:10px">&#8635; Ripeti un pasto passato</button>
         <div class="chips" id="listChips" role="group" aria-label="Liste di alimenti" style="margin-top:12px" hidden></div>
         <div class="results" id="foodResults"></div>
         <div class="pick sheet" id="foodPick" role="dialog" aria-modal="true" aria-labelledby="pickName" hidden>
-          <div class="pick-head"><strong id="pickName"></strong><button class="sheet-x" type="button" id="pickCancel" aria-label="Chiudi">&times;</button></div>
+          <div class="pick-head"><strong id="pickName"></strong><span class="head-btns"><button class="sheet-x star" type="button" id="pickStar" aria-label="Preferito" aria-pressed="false">&#9734;</button><button class="sheet-x" type="button" id="pickCancel" aria-label="Chiudi">&times;</button></span></div>
           <div class="sheet-when" id="pickWhen"></div>
 <div class="varbox" id="varBox" hidden>
             <div class="field" id="varCutField"><span>Parte</span><div class="chips" id="varCut"></div></div>
@@ -89,6 +90,12 @@
         </div>
         <p class="msg" id="addMsg" role="status"></p>
         <button class="btn alt" type="button" id="newFoodBtn" style="margin-top:14px">+ Nuovo alimento</button>
+        <div class="pick sheet" id="repSheet" role="dialog" aria-modal="true" aria-label="Ripeti un pasto" hidden>
+          <div class="pick-head"><strong>Ripeti un pasto</strong><button class="sheet-x" type="button" id="repClose" aria-label="Chiudi">&times;</button></div>
+          <label class="field"><span>Da che giorno</span><select id="repDay"></select></label>
+          <div class="muted" id="repWhen" style="margin:8px 0"></div>
+          <div id="repList"></div>
+        </div>
         <div class="pick sheet" id="newFood" role="dialog" aria-modal="true" aria-labelledby="newFoodTitle" hidden>
           <div class="pick-head"><strong id="newFoodTitle">Nuovo alimento</strong><button class="sheet-x" type="button" id="newFoodClose" aria-label="Chiudi">&times;</button></div>
           <label class="field"><span>Nome</span><input id="cName" type="text" maxlength="60" autocomplete="off"></label>

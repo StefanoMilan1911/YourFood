@@ -294,3 +294,11 @@ button,a,input,select,label{touch-action:manipulation}
 .sugarbox{margin:10px 0 4px}
 .sugarbox .lbl{display:block;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);margin-bottom:6px}
 .sugarbox .chips{margin-bottom:8px}
+
+.head-btns{display:flex;gap:8px;align-items:center}
+.sheet-x.star{font-size:22px}
+.sheet-x.star[aria-pressed="true"]{color:var(--accent)}
+.fav-star{color:var(--accent);margin-right:4px}
+.rep-row{display:block;width:100%;text-align:left;margin:0 0 8px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:transparent;color:inherit;font:inherit}
+.rep-row b{display:block}
+.rep-row small{display:block;color:var(--ink-2);margin-top:2px}
