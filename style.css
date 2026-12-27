@@ -333,3 +333,6 @@ button,a,input,select,label{touch-action:manipulation}
 
 /* mentre cerchi un ingrediente nascondo il piatto sotto: meno da ridisegnare quando si apre la tastiera */
 body.ing-open #dishPick{display:none}
+
+/* ricerca ingredienti: ancorata in alto, cosi' quando compare la tastiera non "salta" */
+.pick.sheet.sheet-top#ingPick{top:0;bottom:auto;border-top:0;border-bottom:2px solid var(--accent);border-radius:0 0 22px 22px;max-height:92%;padding-top:calc(16px + env(safe-area-inset-top,0px));box-shadow:0 8px 30px rgba(0,0,0,.25)}

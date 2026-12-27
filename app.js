@@ -503,7 +503,7 @@ function commonMatch(q,max){
   const ws=q.split(/\s+/);
   const hit=COMMON.filter(f=>{const n=norm(f.n+' '+f.cat+' '+(f.al||'')+' '+f.v.map(v=>v.cut).join(' '));return ws.every(w=>n.indexOf(w)>=0);});
   const st=f=>norm(f.n).indexOf(ws[0])===0?0:1;
-  return hit.sort((a,b)=>st(a)-st(b)).slice(0,max||12);
+  return hit.sort((a,b)=>(isFav('c:'+b.n)-isFav('c:'+a.n))||st(a)-st(b)).slice(0,max||12);
 }
 function commonSub(f){
   const cuts=new Set(f.v.map(v=>v.cut).filter(Boolean)).size, hows=new Set(f.v.map(v=>v.how).filter(Boolean)).size;
@@ -513,7 +513,7 @@ function renderResults(){
   renderListChips();
   const q=$('#foodSearch').value.trim(), list=searchFoods(q), el=$('#foodResults');
   if(q){
-    const mine=list.map(f=>
+    const mine=list.slice().sort((a,b)=>isFav('f:'+b.id)-isFav('f:'+a.id)).map(f=>
       '<li class="resrow"><button type="button" class="res" data-food="'+esc(f.id)+'"><span class="res-name">'+(isFav('f:'+f.id)?'<span class="fav-star">&#9733;</span>':'')+esc(f.n)+'</span><span class="res-sub">P '+f1(f.p)+' · C '+f1(f.c)+' · G '+f1(f.f)+' ogni 100 '+(f.un||'g')+'</span><span class="res-kcal">'+fmt(f.k)+'<small> kcal</small></span></button>'+
       '<button type="button" class="x" data-fdel="'+esc(f.id)+'" aria-label="Rimuovi '+esc(f.n)+' dall\'elenco">&times;</button></li>').join('');
     const com=commonMatch(q,12).map(f=>
@@ -1265,11 +1265,11 @@ function commonFlat(){
 function renderIng(){
   const q=norm($('#ingQ').value.trim()), words=q?q.split(/\s+/):[];
   const hit=n=>words.every(w=>norm(n).indexOf(w)>=0);
-  const mine=S.foods.filter(f=>!q||hit(f.n)).sort((a,b)=>(b.u||0)-(a.u||0)||a.n.localeCompare(b.n,'it')).slice(0,q?10:8);
-  const com=q?commonFlat().map((x,i)=>({x:x,i:i})).filter(o=>hit(o.x.label+' '+(o.x.f.al||''))).slice(0,25):[];
+  const mine=S.foods.filter(f=>!q||hit(f.n)).sort((a,b)=>(isFav('f:'+b.id)-isFav('f:'+a.id))||(b.u||0)-(a.u||0)||a.n.localeCompare(b.n,'it')).slice(0,q?10:8);
+  const com=q?commonFlat().map((x,i)=>({x:x,i:i})).filter(o=>hit(o.x.label+' '+(o.x.f.al||''))).sort((a,b)=>isFav('c:'+b.x.f.n)-isFav('c:'+a.x.f.n)).slice(0,25):[];
   let html='';
-  if(mine.length) html+='<div class="eyebrow">I miei alimenti</div><ul class="list">'+mine.map(f=>'<li class="resrow"><button type="button" class="res" data-ing="m:'+esc(f.id)+'"><span class="res-name">'+esc(f.n)+'</span><span class="res-sub">'+fmt(f.k)+' kcal ogni 100 '+(f.un==='ml'?'ml':'g')+'</span></button></li>').join('')+'</ul>';
-  if(com.length) html+='<div class="eyebrow">Alimenti comuni</div><ul class="list">'+com.map(o=>'<li class="resrow"><button type="button" class="res" data-ing="c:'+o.i+'"><span class="res-name">'+esc(o.x.label)+'</span><span class="res-sub">'+fmt(o.x.v.k)+' kcal ogni 100 '+(o.x.f.un==='ml'?'ml':'g')+'</span></button></li>').join('')+'</ul>';
+  if(mine.length) html+='<div class="eyebrow">I miei alimenti</div><ul class="list">'+mine.map(f=>'<li class="resrow"><button type="button" class="res" data-ing="m:'+esc(f.id)+'"><span class="res-name">'+(isFav('f:'+f.id)?'<span class="fav-star">&#9733;</span>':'')+esc(f.n)+'</span><span class="res-sub">'+fmt(f.k)+' kcal ogni 100 '+(f.un==='ml'?'ml':'g')+'</span></button></li>').join('')+'</ul>';
+  if(com.length) html+='<div class="eyebrow">Alimenti comuni</div><ul class="list">'+com.map(o=>'<li class="resrow"><button type="button" class="res" data-ing="c:'+o.i+'"><span class="res-name">'+(isFav('c:'+o.x.f.n)?'<span class="fav-star">&#9733;</span>':'')+esc(o.x.label)+'</span><span class="res-sub">'+fmt(o.x.v.k)+' kcal ogni 100 '+(o.x.f.un==='ml'?'ml':'g')+'</span></button></li>').join('')+'</ul>';
   if(!q) html+='<p class="muted">Scrivi il nome per cercare anche tra gli alimenti comuni.</p>';
   else if(!mine.length&&!com.length) html='<p class="muted">Nessun alimento trovato.</p>';
   $('#ingList').innerHTML=html;
