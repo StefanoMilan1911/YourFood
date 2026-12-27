@@ -306,3 +306,27 @@ button,a,input,select,label{touch-action:manipulation}
 .quote{display:flex;align-items:flex-start;gap:4px;flex:1;min-width:0;justify-content:flex-end;text-align:right;font-size:12px;line-height:1.3;color:var(--ink-2);font-style:italic}
 .quote[hidden]{display:none}
 .quote .qx{flex:0 0 auto;border:0;background:transparent;color:var(--ink-2);font-size:18px;line-height:1;padding:2px 6px;min-width:28px;min-height:28px}
+
+.week{padding:4px 0 12px}
+.wk-bars{position:relative;display:grid;grid-template-columns:repeat(7,1fr);gap:8px;height:120px;align-items:end;margin-bottom:6px}
+.wk-col{display:flex;flex-direction:column;align-items:center;height:100%;min-width:0}
+.wk-track{flex:1;width:100%;display:flex;align-items:flex-end;border-radius:8px;background:var(--line)}
+.wk-track i{display:block;width:100%;border-radius:8px;background:var(--accent);min-height:0}
+.wk-track i.ok{background:var(--ok)}.wk-track i.over{background:var(--warn)}.wk-track i.miss{background:var(--accent)}
+.wk-col em{font-style:normal;font-size:11px;color:var(--ink-2);margin-top:4px;height:14px}
+.wk-col.today em{font-weight:700;color:var(--ink)}
+.wk-line{position:absolute;left:0;right:0;bottom:calc(18px + (100% - 18px) * var(--tl,87) / 100);border-top:1px dashed var(--ink-2);opacity:.7;pointer-events:none}
+.wk-stats{list-style:none;margin:8px 0;padding:0}
+.wk-stats li{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
+.wk-stats li:last-child{border-bottom:0}
+.wk-stats span{color:var(--ink-2)}
+.cele{position:fixed;left:0;right:0;top:18%;z-index:90;display:flex;justify-content:center;pointer-events:none;animation:celeIn .25s ease-out}
+.cele>span{background:var(--accent);color:#fff;font-weight:700;font-size:18px;padding:14px 22px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.cele>i{position:absolute;top:-10px;width:9px;height:14px;border-radius:2px;animation:confetti 1.7s ease-in forwards;opacity:0}
+@keyframes celeIn{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:none}}
+@keyframes confetti{0%{opacity:1;transform:translate(0,0) rotate(0)}100%{opacity:0;transform:translate(var(--dx),70vh) rotate(540deg)}}
+
+.wk-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;font-size:13px;color:var(--ink-2)}
+.wk-nav .chip{min-width:44px}
+.wk-nav .chip[disabled]{opacity:.35}
+.wk-col.fut{opacity:.45}
