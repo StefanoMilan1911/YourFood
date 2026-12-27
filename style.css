@@ -330,3 +330,6 @@ button,a,input,select,label{touch-action:manipulation}
 .wk-nav .chip{min-width:44px}
 .wk-nav .chip[disabled]{opacity:.35}
 .wk-col.fut{opacity:.45}
+
+/* mentre cerchi un ingrediente nascondo il piatto sotto: meno da ridisegnare quando si apre la tastiera */
+body.ing-open #dishPick{display:none}

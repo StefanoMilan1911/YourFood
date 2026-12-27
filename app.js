@@ -365,7 +365,7 @@ function weekHtml(){
     '<p class="hint" style="margin-bottom:0">Segue il giorno che stai guardando: cambia giorno o usa le frecce per vedere altre settimane. La linea tratteggiata è il tuo obiettivo.</p></div>';
 }
 function streakHtml(){
-  const s=streakInfo();
+  const s=ui.streak?streakInfo():{cur:streakNow()};
   const head='<button type="button" class="sec-toggle'+(ui.streak?' open':'')+'" data-toggle="streak" aria-expanded="'+ui.streak+'"><span>Serie · '+pl(s.cur,'giorno','giorni')+' di fila</span><span class="sec-go" aria-hidden="true">▾</span></button>';
   if(!ui.streak) return head;
   const dots=s.strip.map(x=>{const w=parse(x.k).toLocaleDateString('it-IT',{weekday:'short'}).slice(0,1).toUpperCase();
@@ -1026,24 +1026,27 @@ $('#pickAdd').addEventListener('click',()=>{
   const g=pickTotal();
   if(!pick||!(g>0)){$('#pickG').setAttribute('aria-invalid','true');return;}
   $('#pickG').setAttribute('aria-invalid','false');
-  const k=g/100;
-  addEntry({meal:S.meal,name:pick.n,g:r1(g),un:pick.un||'g',kcal:r1(pick.k*k),p:r1(pick.p*k),c:r1(pick.c*k),f:r1(pick.f*k),x:scaleExtras(pick,k)});
-  if(sugarOK(pick)){
-    const sg=S.profile.sugar, gr=sugarGrams(), mem=S.profile.sugarMem||(S.profile.sugarMem={});
-    if(gr>0){
-      const q=gr/100;
-      addEntry({meal:S.meal,name:sg.n,g:r1(gr),un:'g',kcal:r1(sg.k*q),p:r1(sg.p*q),c:r1(sg.c*q),f:r1(sg.f*q),x:[]});
-      mem[pick.n]={u:sug.u,n:sug.n};
-    } else delete mem[pick.n];
-    queueSave('profile');
-  }
-  pick.u=Date.now();
-  queueSave('foods');
-  const added=pick.n;
-  closePick();
-  toast(added+' aggiunto a '+MEALS.find(x=>x[0]===S.meal)[1]);
+  const k=g/100, p=pick, meal=S.meal, sugarOn=sugarOK(p), gr=sugarOn?sugarGrams():0, su=sug.u, sn=sug.n;
+  const main={meal:meal,name:p.n,g:r1(g),un:p.un||'g',kcal:r1(p.k*k),p:r1(p.p*k),c:r1(p.c*k),f:r1(p.f*k),x:scaleExtras(p,k)};
+  p.u=Date.now();
+  const added=p.n, label=MEALS.find(x=>x[0]===meal)[1];
+  closePick();                       /* prima chiudo la finestra: il tocco risponde subito */
+  toast(added+' aggiunto a '+label);
   $('#foodSearch').value='';
-  renderResults(); renderCommon();
+  setTimeout(()=>{                   /* poi faccio il lavoro pesante (calcoli, salvataggio, ridisegno) */
+    addEntry(main);
+    if(sugarOn){
+      const sg=S.profile.sugar, mem=S.profile.sugarMem||(S.profile.sugarMem={});
+      if(gr>0){
+        const q=gr/100;
+        addEntry({meal:meal,name:sg.n,g:r1(gr),un:'g',kcal:r1(sg.k*q),p:r1(sg.p*q),c:r1(sg.c*q),f:r1(sg.f*q),x:[]});
+        mem[p.n]={u:su,n:sn};
+      } else delete mem[p.n];
+      queueSave('profile');
+    }
+    queueSave('foods');
+    renderResults(); renderCommon();
+  },30);
 });
 function addExtraRow(n,v,u){
   const row=document.createElement('div');
@@ -1263,7 +1266,7 @@ function renderIng(){
   const q=norm($('#ingQ').value.trim()), words=q?q.split(/\s+/):[];
   const hit=n=>words.every(w=>norm(n).indexOf(w)>=0);
   const mine=S.foods.filter(f=>!q||hit(f.n)).sort((a,b)=>(b.u||0)-(a.u||0)||a.n.localeCompare(b.n,'it')).slice(0,q?10:8);
-  const com=q?commonFlat().map((x,i)=>({x:x,i:i})).filter(o=>hit(o.x.label)).slice(0,25):[];
+  const com=q?commonFlat().map((x,i)=>({x:x,i:i})).filter(o=>hit(o.x.label+' '+(o.x.f.al||''))).slice(0,25):[];
   let html='';
   if(mine.length) html+='<div class="eyebrow">I miei alimenti</div><ul class="list">'+mine.map(f=>'<li class="resrow"><button type="button" class="res" data-ing="m:'+esc(f.id)+'"><span class="res-name">'+esc(f.n)+'</span><span class="res-sub">'+fmt(f.k)+' kcal ogni 100 '+(f.un==='ml'?'ml':'g')+'</span></button></li>').join('')+'</ul>';
   if(com.length) html+='<div class="eyebrow">Alimenti comuni</div><ul class="list">'+com.map(o=>'<li class="resrow"><button type="button" class="res" data-ing="c:'+o.i+'"><span class="res-name">'+esc(o.x.label)+'</span><span class="res-sub">'+fmt(o.x.v.k)+' kcal ogni 100 '+(o.x.f.un==='ml'?'ml':'g')+'</span></button></li>').join('')+'</ul>';
@@ -1271,8 +1274,8 @@ function renderIng(){
   else if(!mine.length&&!com.length) html='<p class="muted">Nessun alimento trovato.</p>';
   $('#ingList').innerHTML=html;
 }
-function openIng(){$('#ingQ').value='';$('#ingPick').hidden=false;renderIng();syncSheet();}
-function closeIng(){$('#ingPick').hidden=true;syncSheet();}
+function openIng(){$('#ingQ').value='';$('#ingPick').hidden=false;document.body.classList.add('ing-open');renderIng();syncSheet();}
+function closeIng(){$('#ingPick').hidden=true;document.body.classList.remove('ing-open');syncSheet();}
 function addIngredient(id){
   const d=dishById(S.dishSel); if(!d) return;
   let item=null;
@@ -1287,8 +1290,9 @@ function addIngredient(id){
   }
   d.items.push(item); S.dishQ.push(item.g); S.dishX.push(false);
   if(S.dishSel!=='__new') queueSave('dishes');
-  closeIng(); renderDishItems(); updateDishPreview();
+  closeIng();
   toast(item.name+' aggiunto al piatto');
+  setTimeout(()=>{renderDishItems(); updateDishPreview();},30);
 }
 function renderDishItems(){
   const d=dishById(S.dishSel); if(!d) return;
@@ -1360,8 +1364,8 @@ $('#dishAdd').addEventListener('click',()=>{
   queueSave('d-'+S.date); queueSave('dishes');
   const msg=d.n+' aggiunto a '+MEALS.find(x=>x[0]===S.meal)[1];
   closeDish();
-  renderNumbers(); renderMeals(); renderDishes();
   toast(msg);
+  setTimeout(()=>{renderNumbers(); renderMeals(); renderDishes();},30);
 });
 $('#dishNewBtn').addEventListener('click',()=>{S.draft={id:'__new',n:'',u:0,items:[]};openDish('__new');});
 $('#dishAddIng').addEventListener('click',openIng);
