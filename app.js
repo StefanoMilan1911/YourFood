@@ -348,6 +348,7 @@ function vitHtml(d,c){
   return head+'<ul class="xlist vit">'+rows+'</ul><p class="hint">Conto solo gli alimenti che hanno il dato: se manca, il valore è sconosciuto, non zero. Riferimenti giornalieri NIH per la tua età e il tuo sesso (uomini 14-18 anni fino ai 18, poi adulti).</p>';
 }
 function renderNumbers(){
+  renderQuote();
   const d=getDay(S.date), c=calc(S.profile,d), t=totals(d);
   const left=c.target-t.kcal;
   const over=t.kcal>c.target*1.05;
@@ -491,6 +492,34 @@ function renderResults(){
 }
 /* ---------- alimenti comuni (catalogo in foods.js) ---------- */
 
+/* ---------- frasi motivazionali (in alto a destra) ---------- */
+const QUOTES={
+ it:['Un pasto alla volta.','La costanza batte l\'intensità.','Oggi costruisci la persona di domani.','Piccoli passi, ogni giorno.','Il progresso conta più della perfezione.','Mangiare bene è prendersi cura di sé.','Un giorno storto non cancella un mese buono.','Bevi un bicchiere d\'acqua adesso.','Le proteine costruiscono, il riposo completa.','Non serve essere perfetti, serve tornare.','Pesare oggi per capire domani.','Il corpo segue le abitudini.','Fai la scelta di cui sarai fiero stasera.','Costanza: la parte noiosa che funziona.','Se è facile da ripetere, funziona.','Ogni registrazione è un passo avanti.','Allenati oggi, ringrazierai domani.','Meno scuse, più piatti in ordine.','La disciplina è una forma di rispetto.','Parti da dove sei, con quello che hai.','Dormire bene fa parte del piano.','Una buona abitudine alla volta.','Più verdure, più energia.','Mira ai prossimi sette giorni.','Mantieni la rotta, anche piano.','Il tuo futuro mangia quello che scegli oggi.','Ricomincia sempre, non arrenderti mai.','Un po\' di movimento cambia la giornata.','Registra con calma, senza giudicarti.','Oggi è un buon giorno per ricominciare.'],
+ es:['Una comida a la vez.','La constancia le gana a la intensidad.','Hoy construyes a quien serás mañana.','Pequeños pasos, cada día.','El progreso importa más que la perfección.','Comer bien es cuidarse.','Un mal día no borra un buen mes.','Toma un vaso de agua ahora.','Las proteínas construyen, el descanso completa.','No hace falta ser perfecto, hay que volver.','Pesarte hoy para entender mañana.','El cuerpo sigue los hábitos.','Elige lo que te enorgullezca esta noche.','Constancia: la parte aburrida que funciona.','Si es fácil de repetir, funciona.','Cada registro es un paso adelante.','Entrena hoy, mañana lo vas a agradecer.','Menos excusas, más platos ordenados.','La disciplina es una forma de respeto.','Empieza donde estás, con lo que tienes.','Dormir bien es parte del plan.','Un buen hábito a la vez.','Más verduras, más energía.','Apunta a los próximos siete días.','Mantén el rumbo, aunque sea despacio.','Tu futuro come lo que eliges hoy.','Vuelve a empezar, nunca te rindas.','Un poco de movimiento cambia el día.','Registra con calma, sin juzgarte.','Hoy es un buen día para empezar de nuevo.']
+};
+function streakNow(){let n=0,d=TODAY; if(dayState(d)!=='ok') d=addDays(d,-1); while(dayState(d)==='ok'){n++;d=addDays(d,-1);} return n;}
+function quoteText(){
+  const es=ui.qlang==='es', st=dayState(TODAY);
+  if(st!=='none'){
+    const d=getDay(TODAY), c=calc(S.profile,d), t=totals(d);
+    if(st==='ok') return es?'Hoy vas bien: calorías y proteínas en su punto.':'Oggi sei in linea: calorie e proteine ok.';
+    const n=streakNow();
+    if(n>=3) return es?'Racha de '+n+' días. ¡Sigue así!':'Serie di '+n+' giorni. Continua così!';
+    if(t.p>=c.prot) return es?'¡Proteínas alcanzadas!':'Proteine raggiunte, ottimo!';
+  }
+  const list=QUOTES[es?'es':'it'], day=Math.floor(parse(TODAY).getTime()/86400000);
+  return list[((day%list.length)+list.length)%list.length];
+}
+function renderQuote(){
+  const el=$('#quote');
+  if(!ui.quote||ui.qhide===TODAY){el.hidden=true;return;}
+  $('#quoteText').textContent=quoteText(); el.hidden=false;
+}
+$('#quoteX').addEventListener('click',()=>{ui.qhide=TODAY;saveUi();renderQuote();});
+function renderQuoteSettings(){$('#qMode').value=ui.quote?'on':'off';$('#qLang').value=ui.qlang;}
+$('#qMode').addEventListener('change',()=>{ui.quote=$('#qMode').value==='on';if(ui.quote)ui.qhide='';saveUi();renderQuote();});
+$('#qLang').addEventListener('change',()=>{ui.qlang=$('#qLang').value==='es'?'es':'it';saveUi();renderQuote();});
+
 /* ---------- impostazioni: zucchero ---------- */
 const SUGARS={w:{n:'Zucchero',k:387,p:0,c:100,f:0},b:{n:'Zucchero di canna',k:380,p:0,c:98,f:0}};
 function renderSugarSettings(){
@@ -560,7 +589,7 @@ function setTheme(id){
 }
 let cmn=null;
 const UI_KEY='yourfood.ui';
-const ui=(function(){let u={recent:true,common:false,vit:false,streak:true};try{const r=JSON.parse(localStorage.getItem(UI_KEY)||'null');if(r&&typeof r==='object'){if(typeof r.recent==='boolean')u.recent=r.recent;if(typeof r.common==='boolean')u.common=r.common;if(typeof r.vit==='boolean')u.vit=r.vit;if(typeof r.streak==='boolean')u.streak=r.streak;}}catch(e){}return u;})();
+const ui=(function(){let u={recent:true,common:false,vit:false,streak:true,quote:true,qlang:'it',qhide:''};try{const r=JSON.parse(localStorage.getItem(UI_KEY)||'null');if(r&&typeof r==='object'){if(typeof r.recent==='boolean')u.recent=r.recent;if(typeof r.common==='boolean')u.common=r.common;if(typeof r.vit==='boolean')u.vit=r.vit;if(typeof r.streak==='boolean')u.streak=r.streak;if(typeof r.quote==='boolean')u.quote=r.quote;if(r.qlang==='es')u.qlang='es';if(typeof r.qhide==='string')u.qhide=r.qhide;}}catch(e){}return u;})();
 function saveUi(){try{localStorage.setItem(UI_KEY,JSON.stringify(ui));}catch(e){}}
 function syncToggles(){}
 function renderCommon(){}
@@ -812,7 +841,7 @@ function showTab(name){
 }
 function renderAll(){
   renderHeader(); renderDayCard(); renderNumbers(); renderMeals(); renderMealChips();
-  renderResults(); renderCommon(); renderDishes(); renderWaterForm(); syncProfileForm(); renderWaterTable(); renderWeight(); renderSugarSettings();
+  renderResults(); renderCommon(); renderDishes(); renderWaterForm(); syncProfileForm(); renderWaterTable(); renderWeight(); renderSugarSettings(); renderQuoteSettings(); renderQuote();
 }
 function onProfileChanged(){
   S.profile.touched=true;

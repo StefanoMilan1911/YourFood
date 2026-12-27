@@ -16,6 +16,7 @@
 <div id="app" aria-busy="true">
   <header class="top">
     <button type="button" class="brand" data-tab="obiettivi" aria-label="Obiettivi e i tuoi dati"><img class="logo" src="logo.png" alt="" width="32" height="32">YourFood<span class="brand-go" aria-hidden="true">›</span></button>
+    <div class="quote" id="quote" hidden><span id="quoteText"></span><button type="button" class="qx" id="quoteX" aria-label="Nascondi la frase per oggi">&times;</button></div>
     <div class="status" id="status" data-kind="loading" role="status" hidden>Carico i tuoi dati</div>
   </header>
 
@@ -260,6 +261,11 @@
 
       <div class="card" data-sec="impostazioni" hidden>
         <h2 class="h">Impostazioni</h2>
+        <div class="eyebrow sec">Frasi motivazionali</div>
+        <div class="grid2">
+          <label class="field"><span>In alto a destra</span><select id="qMode"><option value="on">Attive</option><option value="off">Disattivate</option></select></label>
+          <label class="field"><span>Lingua</span><select id="qLang"><option value="it">Italiano</option><option value="es">Español</option></select></label>
+        </div>
         <div class="eyebrow sec">Zucchero nelle bevande</div>
         <p class="hint" style="margin-top:0">Lo chiedo quando scegli una bevanda leggera (caffè, tè, latte). Resta salvato finché non lo cambi.</p>
         <label class="field"><span>Che zucchero usi</span><select id="sgSrc"></select></label>
