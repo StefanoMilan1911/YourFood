@@ -36,7 +36,7 @@ const DEFAULT_U={'vitamina a':'µg','vitamina b12':'µg','vitamina d':'µg','vit
 const WEEK=['Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato','Domenica'];
 const DEFAULT_PROFILE={sex:'M',age:18,height:175,weight:70,neat:1.3,surplus:10,protein:1.8,
   plan:['R','R','R','R','R','R','R'],swimMin:60,swimInt:'mid',gymMin:60,gymInt:'mid',glassMl:200,bottleMl:500,touched:false,favs:[],
-  sugar:{src:'w',n:'Zucchero',k:387,p:0,c:100,f:0,tsp:5,tbsp:15},sugarMem:{}};
+  sugar:{src:'w',n:'Zucchero',k:387,p:0,c:100,f:0,tsp:5,tbsp:15},sugarMem:{},seedV:0};
 
 /* ---------- state ---------- */
 const TODAY=iso(new Date());
@@ -63,7 +63,7 @@ function normItem(e){
 }
 function normDishes(list){
   return (Array.isArray(list)?list:[]).filter(d=>d&&typeof d.n==='string'&&d.id&&Array.isArray(d.items)).map(d=>({
-    id:String(d.id),n:d.n.slice(0,60),u:+d.u||0,
+    id:String(d.id),n:d.n.slice(0,60),u:+d.u||0,m:MEALS.some(x=>x[0]===d.m)?d.m:'pranzo',
     items:d.items.filter(i=>i&&i.name).map(normItem)})).filter(d=>d.items.length);
 }
 function normProfile(p){
@@ -205,6 +205,7 @@ window.yourfoodRestore=function(json){
     const has=d=>!!d&&((d.profile&&d.profile.touched)||(d.days&&Object.keys(d.days).length>0)||(d.weights&&d.weights.length>0)||(d.foods&&d.foods.length>0)||(d.dishes&&d.dishes.length>0));
     if(has(lsRead())||!has(data)) return;
     adopt(data);
+    seedDishes();
     S.weights.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
     lsWrite();
     renderAll();
@@ -967,7 +968,8 @@ document.addEventListener('click',e=>{
   if(t.dataset.dsave){S.dishFor=t.dataset.dsave;renderMeals();return;}
   if(t.dataset.dsaveCancel!==undefined){S.dishFor=null;renderMeals();return;}
   if(t.dataset.dsaveOk){doSaveDish(t.dataset.dsaveOk);return;}
-  if(t.dataset.meal){S.meal=t.dataset.meal;renderMealChips();return;}
+  if(t.dataset.meal){S.meal=t.dataset.meal;renderMealChips();renderDishes();return;}
+  if(t.dataset.dm){const d=dishById(S.dishSel); if(d){d.m=t.dataset.dm; renderDishMeal(); if(S.dishSel!=='__new'){queueSave('dishes'); renderDishes();}} return;}
   if(t.dataset.lf!==undefined){S.listFilter=t.dataset.lf;renderResults();return;}
   if(t.dataset.xdel!==undefined){t.closest('.xrow').remove();return;}
   if(t.dataset.ccat!==undefined){S.cat=S.cat===t.dataset.ccat?'':t.dataset.ccat;renderCommon();return;}
@@ -1227,7 +1229,8 @@ function renderDishes(){
     el.innerHTML='<p class="muted">Nessun piatto salvato. Premi "Crea piatto", oppure in Pasti oggi usa "Salva come piatto" sotto un pasto che mangi spesso.</p>';
     return;
   }
-  const list=S.dishes.slice().sort((a,b)=>(b.u||0)-(a.u||0)||a.n.localeCompare(b.n,'it'));
+  const list=S.dishes.filter(d=>(d.m||'pranzo')===S.meal).sort((a,b)=>a.n.localeCompare(b.n,'it'));
+  if(!list.length){el.innerHTML='<p class="muted">Nessun piatto per '+MEALS.find(x=>x[0]===S.meal)[1].toLowerCase()+'. Con "Crea piatto" scegli dove compare.</p>';return;}
   el.innerHTML='<ul class="list">'+list.map(d=>{
     const t=dishTotals(d);
     return '<li class="resrow"><button type="button" class="res" data-dish="'+esc(d.id)+'"><span class="res-name">'+esc(d.n)+'</span><span class="res-sub">'+pl(d.items.length,'alimento','alimenti')+' · P '+f1(t.p)+' · C '+f1(t.c)+' · G '+f1(t.f)+'</span><span class="res-kcal">'+fmt(t.kcal)+'<small> kcal</small></span></button></li>';
@@ -1238,6 +1241,10 @@ function scaleItem(i,f){return {name:i.name,g:r1(i.g*f),un:i.un,kcal:r1(i.kcal*f
 function dishFactors(){
   const d=dishById(S.dishSel); if(!d) return [];
   return d.items.map((i,n)=>S.dishOff.has(n)?0:(i.g>0?(S.dishQ[n]>0?S.dishQ[n]/i.g:0):(parseNum($('#dishMult').value)||0)));
+}
+function renderDishMeal(){
+  const d=dishById(S.dishSel); if(!d) return;
+  $('#dishMeal').innerHTML=MEALS.map(m=>'<button type="button" class="chip" data-dm="'+m[0]+'" aria-pressed="'+((d.m||'pranzo')===m[0])+'">'+m[1]+'</button>').join('');
 }
 function openDish(id){
   const d=dishById(id); if(!d) return;
@@ -1250,7 +1257,7 @@ function openDish(id){
   $('#dishAdd').hidden=nw; $('#dishDel').hidden=nw;
   $('#dishSaveQ').textContent=nw?'Salva piatto':'Salva queste quantità nel piatto';
   $('#dishWhen').textContent=nw?'Nuovo piatto: aggiungi gli ingredienti e salva.':whenLabel(S.meal);
-  renderDishItems(); updateDishPreview(); syncSheet();
+  renderDishMeal(); renderDishItems(); updateDishPreview(); syncSheet();
 }
 function closeDish(){
   if(S.dishSel==='__new'){if(S.draft&&S.draft.items.length) toast('Piatto non salvato.');S.draft=null;}
@@ -1276,6 +1283,47 @@ function renderIng(){
 }
 function openIng(){$('#ingQ').value='';$('#ingPick').hidden=false;document.body.classList.add('ing-open');renderIng();syncSheet();}
 function closeIng(){$('#ingPick').hidden=true;document.body.classList.remove('ing-open');syncSheet();}
+/* Piatti predefiniti (una sola volta): modificabili e cancellabili come gli altri. [piatto, [[alimento, parte, cottura, grammi],...]] */
+const SEED_DISHES=[
+ ['Ensalada rusa',[['Riso bianco','','bollito',120],['Pollo','petto, senza pelle','bollito',100],['Barbabietola','','cotto',80],['Patata','','bollito',100],['Carote','','cotto',50],['Piselli','','bollito',40],['Maionese','classica','',15]]],
+ ['Arroz chaufa',[['Riso bianco','','bollito',200],['Uovo','intero','in padella con olio',50],['Würstel','di suino','cotto',50],['Pollo','petto, senza pelle','in padella con olio',80],['Salsa di soia','','',15],['Cipollotto','','crudo',20]]],
+ ['Lomo saltado',[['Manzo','controfiletto','alla piastra',120],['Patata','','fritto impanato',150],['Cipolla','','cotto',60],['Pomodori','','',80],['Salsa di soia','','',15],['Olio extravergine d\'oliva','','',10]]],
+ ['Lomo saltado de atún',[['Tonno','fresco','alla piastra',120],['Patata','','fritto impanato',150],['Cipolla','','cotto',60],['Pomodori','','',80],['Salsa di soia','','',15],['Olio extravergine d\'oliva','','',10]]],
+ ['Arroz con pollo',[['Riso bianco','','bollito',200],['Pollo','petto, senza pelle','in padella con olio',120],['Piselli','','bollito',40],['Carote','','cotto',40]]],
+ ['Tallarines saltados',[['Pasta di semola','','bollito',200],['Manzo','controfiletto','alla piastra',100],['Cipolla','','cotto',50],['Pomodori','','',80],['Salsa di soia','','',15],['Olio extravergine d\'oliva','','',10]]],
+ ['Pollo a la brasa con papas',[['Pollo','coscia, con pelle','al forno',200],['Patata','','fritto impanato',150],['Insalata','','',50]]],
+ ['Causa de pollo',[['Patata','','bollito',200],['Pollo','petto, senza pelle','bollito',80],['Maionese','classica','',20],['Avocado','','',50]]]
+ ,['Purè di patate',[['Patata','','bollito',250],['Latte','intero','',50],['Burro','','',10]],2]
+ ,['Olluquito con carne',[['Olluco','','',250],['Manzo','controfiletto','alla piastra',100],['Cipolla','','cotto',40],['Olio extravergine d\'oliva','','',10]],2]
+ ,['Estofado de pollo',[['Pollo','coscia, senza pelle','al forno',150],['Patata','','bollito',150],['Carote','','cotto',50],['Piselli','','bollito',40],['Cipolla','','cotto',50],['Pomodori','','',60],['Olio extravergine d\'oliva','','',10]],2]
+ ,['Arroz a la jardinera',[['Riso bianco','','bollito',200],['Carote','','cotto',40],['Piselli','','bollito',40],['Mais dolce','','cotto',40],['Cipolla','','cotto',20],['Olio extravergine d\'oliva','','',8]],2]
+ ,['Arroz a la cubana',[['Riso bianco','','bollito',200],['Uovo','intero','in padella con olio',100],['Platano (banana da cuocere)','','in padella con olio',100],['Pomodori','','',80],['Olio extravergine d\'oliva','','',5]],2]
+ ,['Bistec a lo pobre',[['Manzo','controfiletto','alla piastra',150],['Patata','','fritto impanato',150],['Uovo','intero','in padella con olio',50],['Platano (banana da cuocere)','','in padella con olio',100],['Cipolla','','cotto',40],['Riso bianco','','bollito',150]],2]
+ ,['Arroz con atún',[['Riso bianco','','bollito',200],['Tonno','sott\'olio (sgocciolato)','',80],['Cipolla','','cotto',50],['Pomodori','','',50],['Olio extravergine d\'oliva','','',5]],2]
+ ,['Lentejas guisadas',[['Lenticchie','cotte','',200],['Cipolla','','cotto',40],['Pomodori','','',40],['Olio extravergine d\'oliva','','',8]],2]
+ ,['Frejol castilla guisado',[['Fagioli dell\'occhio (frejol castilla)','cotti','',200],['Cipolla','','cotto',40],['Pomodori','','',40],['Olio extravergine d\'oliva','','',8]],2]
+ ,['Quinoa guisada',[['Quinoa','','cotto',200],['Cipolla','','cotto',40],['Pomodori','','',60],['Carote','','cotto',40],['Olio extravergine d\'oliva','','',8]],2]
+ ,['Cau cau',[['Trippa (mondongo)','','cotto',200],['Patata','','bollito',200],['Piselli','','bollito',40],['Carote','','cotto',40],['Cipolla','','cotto',30],['Olio extravergine d\'oliva','','',15]],2]
+];
+function seedDishes(){
+  const p=S.profile;
+  if(p.seedV>=2) return;
+  /* solo se ci sono gia' dei dati: su un telefono nuovo non devo coprire il ripristino dei dati salvati */
+  if(!(p.touched||Object.keys(S.days).length||S.weights.length||S.foods.length||S.dishes.length)) return;
+  const flat=commonFlat();
+  SEED_DISHES.forEach(sd=>{
+    if((sd[2]||1)<=(p.seedV||0)) return;
+    if(S.dishes.some(d=>norm(d.n)===norm(sd[0]))) return;
+    const items=[];
+    sd[1].forEach(r=>{
+      const o=flat.find(x=>x.f.n===r[0]&&(x.v.cut||'')===r[1]&&(x.v.how||'')===r[2]); if(!o) return;
+      const v=o.v;
+      items.push(scaleItem({name:o.label,g:100,un:o.f.un==='ml'?'ml':'g',kcal:v.k,p:v.p,c:v.c,f:v.f,x:(v.fib?[{n:'Fibre',v:v.fib,u:'g'}]:[]).concat(v.x||[])},r[3]/100));
+    });
+    if(items.length) S.dishes.push({id:uid(),n:sd[0],u:0,m:'pranzo',items:items.map(normItem)});
+  });
+  p.seedV=2; queueSave('dishes'); queueSave('profile');
+}
 function addIngredient(id){
   const d=dishById(S.dishSel); if(!d) return;
   let item=null;
@@ -1330,7 +1378,7 @@ function doSaveDish(meal){
   const items=es.map(normItem);
   const ex=S.dishes.find(d=>norm(d.n)===norm(name));
   if(ex){ex.n=name;ex.items=items;ex.u=Date.now();}
-  else S.dishes.push({id:uid(),n:name,u:Date.now(),items});
+  else S.dishes.push({id:uid(),n:name,u:Date.now(),m:meal,items});
   S.dishFor=null;
   queueSave('dishes');
   renderMeals(); renderDishes();
@@ -1367,7 +1415,7 @@ $('#dishAdd').addEventListener('click',()=>{
   toast(msg);
   setTimeout(()=>{renderNumbers(); renderMeals(); renderDishes();},30);
 });
-$('#dishNewBtn').addEventListener('click',()=>{S.draft={id:'__new',n:'',u:0,items:[]};openDish('__new');});
+$('#dishNewBtn').addEventListener('click',()=>{S.draft={id:'__new',n:'',u:0,m:S.meal,items:[]};openDish('__new');});
 $('#dishAddIng').addEventListener('click',openIng);
 $('#ingClose').addEventListener('click',closeIng);
 $('#ingQ').addEventListener('input',renderIng);
@@ -1381,7 +1429,7 @@ $('#dishSaveQ').addEventListener('click',()=>{
     if(!d.items.some((i,n)=>fs[n]>0)){toast('Aggiungi almeno un ingrediente.');return;}
     if(d.items.some((i,n)=>!S.dishOff.has(n)&&!(fs[n]>0))){toast('Scrivi una quantità per ogni alimento.');return;}
     const items=d.items.map((i,n)=>fs[n]>0?scaleItem(i,fs[n]):null).filter(Boolean);
-    const nd={id:uid(),n:name,u:Date.now(),items:items};
+    const nd={id:uid(),n:name,u:Date.now(),m:d.m||S.meal,items:items};
     S.dishes.push(nd); S.draft=null; queueSave('dishes'); renderDishes();
     openDish(nd.id); toast('Piatto creato: '+name);
     return;
@@ -1552,6 +1600,7 @@ async function boot(){
     }
   }else adopt(local);
   S.weights.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
+  seedDishes();
   main.inert=false;
   $('#app').setAttribute('aria-busy','false');
   S.sub.peso=S.weights.length?'andamento':'registra';

@@ -211,6 +211,35 @@ F("Frutti di mare (misto)",P,'g',[
  ["",cr,81,13.8,2.6,1.3,0.0,'',150],
  ["",ct,151,25.5,4.6,2.6,0.0,'',150]
 ],"Media di cozze, vongole, gamberi e polpo. Se sai cosa c'è nel piatto, usa i singoli alimenti.");
+F("Würstel",C,'g',[
+ ["di suino",ct,269,12.8,0.3,23.7,0.0,'',50]
+],"Un würstel (hot dog) pesa circa 50 g. Valori di un würstel di suino: cambiano molto da marca a marca.");
+F("Barbabietola",V,'g',[
+ ["",cr,43,1.6,9.6,0.2,2.8,'',100],
+ ["",ct,44,1.7,10.0,0.2,2.0,'',100]
+],"Quella confezionata (già cotta, sottovuoto) è la riga cotto.");
+F("Salsa di soia",SA,'g',[
+ ["","",53,8.1,4.9,0.6,0.8,'',15]
+],"Sillao. Un cucchiaio sono circa 15 g: è molto salata.");
+F("Mais dolce",V,'g',[
+ ["",cr,86,3.3,18.7,1.4,2.0,'',100],
+ ["",ct,96,3.4,21.0,1.5,2.4,'',100]
+],"Choclo. Chicchi sgranati, senza pannocchia.");
+F("Platano (banana da cuocere)",R,'g',[
+ ["",cr,122,1.3,31.9,0.4,1.7,'',100],
+ ["",pa,236,1.4,40.8,7.5,3.2,'',100]
+],"Plátano macho, quello che si frigge. Il valore fritto è quello USDA dei ristoranti latini.");
+F("Quinoa",G,'g',[
+ ["",cr,368,14.1,64.2,6.1,7.0,'',70],
+ ["",ct,120,4.4,21.3,1.9,2.8,'',150]
+],"Secca: peso prima della cottura. Cotta: peso dopo la cottura (circa 3 volte la secca).");
+F("Fagioli dell'occhio (frejol castilla)",L,'g',[
+ ["secchi","",336,23.5,60.0,1.3,10.6,'',70],
+ ["cotti","",116,7.7,20.8,0.5,6.5,'',150]
+],"Frejol castilla, frijol caupí. Cotti: peso dopo la bollitura.");
+F("Olluco",V,'g',[
+ ["","",62,1.1,14.3,0.1,0.6,'s',100]
+],"Tubero andino. Valore stimato da tabelle peruane: se trovi l'etichetta, correggilo.");
 function PT(n,def,over){
   const f=COMMON.find(x=>x.n===n); if(!f) return;
   f.v.forEach(v=>{
@@ -420,6 +449,18 @@ const VD=[
 ["Cioccolato fondente 70%","","","E",170273,[2.0, null, null, 0.59, 7.3, 0.034, 0.078, 1.05, 0.038, 0.28, null, 73.0, 11.9, 228.0, 3.31, 715.0]],
 ["Miele","","","E",169640,[0, 0.5, 0, 0, 0, 0, 0.038, 0.121, 0.024, 0, 2.0, 6.0, 0.42, 2.0, 0.22, 52.0]],
 ["Proteine in polvere (whey)","valori tipici","","A",173177,[872.0, 34.9, 0, 7.85, 46.5, 0.872, 0.988, 11.6, 1.16, 3.49, 233.0, 698.0, 1.26, 233.0, 8.72, 872.0]],
+["Würstel","di suino","cotto","E","172964",[79.0, 2.0, 0, 0, 0, 0.593, 0.179, 2.773, 0.322, 0.49, 3.0, 267.0, 3.7, 15.0, 2.09, 264.0]],
+["Barbabietola","","crudo","E","169145",[2.0, 4.9, 0.0, 0.04, 0.2, 0.031, 0.04, 0.334, 0.067, 0.0, 109.0, 16.0, 0.8, 23.0, 0.35, 325.0]],
+["Barbabietola","","cotto","E","169146",[2.0, 3.6, 0.0, 0.04, 0.2, 0.027, 0.04, 0.331, 0.067, 0.0, 80.0, 16.0, 0.79, 23.0, 0.35, 305.0]],
+["Salsa di soia","","","E","174277",[0.0, 0.0, 0.0, 0.0, 0.0, 0.033, 0.165, 2.196, 0.148, 0.0, 14.0, 33.0, 1.45, 74.0, 0.87, 435.0]],
+["Mais dolce","","crudo","E","169998",[9.0, 6.8, 0.0, 0.07, 0.3, 0.155, 0.055, 1.77, 0.093, 0.0, 42.0, 2.0, 0.52, 37.0, 0.46, 270.0]],
+["Mais dolce","","cotto","E","169999",[13.0, 5.5, 0.0, 0.09, 0.4, 0.093, 0.057, 1.683, 0.139, 0.0, 23.0, 3.0, 0.45, 26.0, 0.62, 218.0]],
+["Platano (banana da cuocere)","","crudo","E","169130",[56.0, 18.4, 0.0, 0.0, 28.8, 0.062, 0.076, 0.672, 0.242, 0.0, 22.0, 3.0, 0.55, 36.0, 0.19, 487.0]],
+["Platano (banana da cuocere)","","in padella con olio","E","168200",[66.0, 0, 0, 1.1, 31.8, 0.07, 0.02, 0.837, 0.29, 0, 0, 6.0, 0.62, 45.0, 0.24, 507.0]],
+["Quinoa","","crudo","E","168874",[1.0, 0, 0.0, 2.44, 0.0, 0.36, 0.318, 1.52, 0.487, 0.0, 184.0, 47.0, 4.57, 197.0, 3.1, 563.0]],
+["Quinoa","","cotto","E","168917",[0.0, 0.0, 0.0, 0.63, 0.0, 0.107, 0.11, 0.412, 0.123, 0.0, 42.0, 17.0, 1.49, 64.0, 1.09, 172.0]],
+["Fagioli dell'occhio (frejol castilla)","secchi","","E","173758",[3.0, 1.5, 0.0, 0.39, 5.0, 0.853, 0.226, 2.075, 0.357, 0.0, 633.0, 110.0, 8.27, 184.0, 3.37, 1112.0]],
+["Fagioli dell'occhio (frejol castilla)","cotti","","E","173759",[1.0, 0.4, 0.0, 0.28, 1.7, 0.202, 0.055, 0.495, 0.1, 0.0, 208.0, 24.0, 2.51, 53.0, 1.29, 278.0]],
 ["Piselli","","crudo","E","170419",[38.0, 40.0, 0, 0.13, 24.8, 0.266, 0.132, 2.09, 0.169, 0, 65.0, 25.0, 1.47, 33.0, 1.24, 244.0]],
 ["Piselli","","bollito","E","170420",[40.0, 14.2, 0, 0.14, 25.9, 0.259, 0.149, 2.02, 0.216, 0, 63.0, 27.0, 1.54, 39.0, 1.19, 271.0]],
 ["Cipolla","","crudo","E","170000",[0, 7.4, 0, 0.02, 0.4, 0.046, 0.027, 0.116, 0.12, 0, 19.0, 23.0, 0.21, 10.0, 0.17, 146.0]],
@@ -473,7 +514,7 @@ VD.forEach(r=>{
 })();
 /* Nomi alternativi (spagnolo e altri) per la ricerca */
 (function(){
-const AL={'Carote':'zanahoria','Patata':'papa patatas','Patata dolce':'camote batata boniato','Pasta di semola':'fideos pasta tallarines espagueti','Pasta integrale':'fideos integrales','Pomodori':'tomate tomates','Broccoli':'brocoli brocolis','Piselli':'arveja arvejas guisantes chicharos','Cipolla':'cebolla','Cipollotto':'cebolla china cebolleta cebollin cebolla verde','Pollo':'pollo muslo pechuga alitas','Tacchino, petto':'pavo pechuga de pavo','Manzo':'carne vacuna carne res bovino ternera carne molida','Vitello':'ternera carne de ternera','Maiale':'suino cerdo puerco costillas','Maiale, lonza':'suino cerdo lomo','Trippa (mondongo)':'mondongo callos tripa','Cotoletta':'cotoleta milanesa escalope','Cordon bleu':'cordon blue','Salsiccia di maiale':'chorizo salchicha embutido','Hamburger di manzo (solo carne)':'hamburguesa carne de hamburguesa','Frutti di mare (misto)':'mariscos frutos del mar','Cozze':'mejillones','Vongole':'almejas','Calamari':'calamares','Polpo':'pulpo','Gamberi':'camarones langostinos gambas','Salmone':'salmon','Tonno':'atun','Merluzzo':'bacalao merluza','Orata':'dorada','Salumi':'jamon fiambre','Uovo':'huevo huevos','Latte':'leche','Yogurt bianco':'yogur','Yogurt greco':'yogur griego','Mozzarella':'muzzarella queso','Parmigiano':'queso parmesano','Riso bianco':'arroz','Riso integrale':'arroz integral','Pane':'pan','Fiocchi d\'avena':'avena copos de avena','Ceci':'garbanzos','Lenticchie':'lentejas','Fagioli':'frijoles porotos judias alubias','Zucchine':'zapallito calabacin zucchini','Spinaci':'espinaca espinacas','Insalata':'lechuga ensalada','Funghi champignon':'hongos champinones setas','Peperoni':'pimiento morron pimenton','Banana':'platano banano','Mela':'manzana','Pera':'pera','Arancia':'naranja','Uva':'uvas','Fragole':'frutillas fresas','Mirtilli':'arandanos','Avocado':'palta aguacate','Anguria':'sandia','Melone':'melon','Pesca':'durazno melocoton','Albicocche':'damascos albaricoques','Ciliegie':'cerezas','Fichi':'higos','Clementine':'mandarina','Burro':'manteca mantequilla','Burro di arachidi':'mantequilla de mani','Mandorle':'almendras','Noci':'nueces','Arachidi':'mani cacahuates','Maionese':'mayonesa','Miele':'miel','Zucchero':'azucar','Caffè':'cafe','Tè':'te','Succo d\'arancia':'jugo de naranja zumo','Birra':'cerveza','Olio extravergine d\'oliva':'aceite de oliva','Tofu':'tofu','Ricotta vaccina':'ricota requeson'};
+const AL={'Mais dolce':'choclo maiz elote','Platano (banana da cuocere)':'platano frito platano maduro plantano maduro','Quinoa':'quinua quinoa','Fagioli dell\'occhio (frejol castilla)':'frejol castilla frijol caupi frejoles','Olluco':'olluquito papa lisa','Würstel':'hot dog salchicha salchichas','Barbabietola':'betarraga remolacha betabel','Salsa di soia':'sillao salsa de soja soya','Carote':'zanahoria','Patata':'papa patatas','Patata dolce':'camote batata boniato','Pasta di semola':'fideos pasta tallarines espagueti','Pasta integrale':'fideos integrales','Pomodori':'tomate tomates','Broccoli':'brocoli brocolis','Piselli':'arveja arvejas guisantes chicharos','Cipolla':'cebolla','Cipollotto':'cebolla china cebolleta cebollin cebolla verde','Pollo':'pollo muslo pechuga alitas','Tacchino, petto':'pavo pechuga de pavo','Manzo':'carne vacuna carne res bovino ternera carne molida','Vitello':'ternera carne de ternera','Maiale':'suino cerdo puerco costillas','Maiale, lonza':'suino cerdo lomo','Trippa (mondongo)':'mondongo callos tripa','Cotoletta':'cotoleta milanesa escalope','Cordon bleu':'cordon blue','Salsiccia di maiale':'chorizo salchicha embutido','Hamburger di manzo (solo carne)':'hamburguesa carne de hamburguesa','Frutti di mare (misto)':'mariscos frutos del mar','Cozze':'mejillones','Vongole':'almejas','Calamari':'calamares','Polpo':'pulpo','Gamberi':'camarones langostinos gambas','Salmone':'salmon','Tonno':'atun','Merluzzo':'bacalao merluza','Orata':'dorada','Salumi':'jamon fiambre','Uovo':'huevo huevos','Latte':'leche','Yogurt bianco':'yogur','Yogurt greco':'yogur griego','Mozzarella':'muzzarella queso','Parmigiano':'queso parmesano','Riso bianco':'arroz','Riso integrale':'arroz integral','Pane':'pan','Fiocchi d\'avena':'avena copos de avena','Ceci':'garbanzos','Lenticchie':'lentejas','Fagioli':'frijoles porotos judias alubias','Zucchine':'zapallito calabacin zucchini','Spinaci':'espinaca espinacas','Insalata':'lechuga ensalada','Funghi champignon':'hongos champinones setas','Peperoni':'pimiento morron pimenton','Banana':'platano banano','Mela':'manzana','Pera':'pera','Arancia':'naranja','Uva':'uvas','Fragole':'frutillas fresas','Mirtilli':'arandanos','Avocado':'palta aguacate','Anguria':'sandia','Melone':'melon','Pesca':'durazno melocoton','Albicocche':'damascos albaricoques','Ciliegie':'cerezas','Fichi':'higos','Clementine':'mandarina','Burro':'manteca mantequilla','Burro di arachidi':'mantequilla de mani','Mandorle':'almendras','Noci':'nueces','Arachidi':'mani cacahuates','Maionese':'mayonesa','Miele':'miel','Zucchero':'azucar','Caffè':'cafe','Tè':'te','Succo d\'arancia':'jugo de naranja zumo','Birra':'cerveza','Olio extravergine d\'oliva':'aceite de oliva','Tofu':'tofu','Ricotta vaccina':'ricota requeson'};
 COMMON.forEach(f=>{f.al=AL[f.n]||'';});
 })();
 const COMMON_CATS=['Prodotti con etichetta','Carne','Pesce','Uova e latticini','Cereali e patate','Legumi','Verdure','Frutta','Fast food','Salse e condimenti','Altro'];
